@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bando Hub</title>
+<link rel="preconnect" href="https://jtbvdfnmedecrqjrdwpf.supabase.co">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efece7,#141210);--pan:light-dark(#fff,#1f1c19);--ink:light-dark(#141414,#f2efea);--mut:light-dark(#6b655d,#a49d93);--line:light-dark(#ddd8cf,#332f2a);--acc:#c8371e;--acc2:light-dark(#fbe3dd,#3a1a12);--ok:light-dark(#1f7a4d,#5fd39a);--okb:light-dark(#dcf3e6,#14301f)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font-weight:600;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.acc{background:var(--acc);color:#fff}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;font-weight:700}
+h2{font-size:20px;margin:0 0 10px}
+h3{margin:0 0 6px;font-size:17px}
+.mut{color:var(--mut)}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+nav.side{background:#141414;color:#f2efea;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:700;font-size:22px;padding:4px 10px 18px;letter-spacing:-.01em}
+.brand span{color:var(--acc)}
+nav.side a{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:9px;text-decoration:none;color:#d9d4cc;margin-bottom:2px}
+nav.side a.on{background:#2a2723;color:#fff}
+nav.side a.off{opacity:.45;pointer-events:none}
+nav.side small{font-size:11px;border:1px solid #444;border-radius:6px;padding:1px 6px}
+nav.side .grp{font-size:12px;color:#8c857b;padding:16px 12px 6px}
+nav.side .me{margin-top:18px;border-top:1px solid #2f2c28;padding-top:14px;font-size:14px}
+main{padding:clamp(18px,3vw,36px);padding-bottom:110px;max-width:1100px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat{font-size:34px;font-weight:700;line-height:1}
+.list{display:grid;gap:8px}
+.row{display:flex;gap:12px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.row .grow{flex:1}
+.pill{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--acc2);color:var(--acc);font-weight:600;white-space:nowrap}
+.pill.g{background:var(--okb);color:var(--ok)}
+.pill.n{background:var(--bg);color:var(--mut)}
+.chk{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:2px solid var(--mut);background:transparent;flex:none}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.doc{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,36px);max-width:760px}
+.doc h1{font-size:30px}.doc h2{margin-top:22px}
+.doc li{margin:4px 0}
+.soon{border-style:dashed;opacity:.85}
+.login{min-height:100%;display:grid;place-items:center;padding:20px;background:#141414}
+.login .card{width:min(420px,100%);padding:28px}
+.login .brand{color:#141414;padding:0 0 6px;font-size:30px}
+@media (prefers-color-scheme:dark){.login .brand{color:var(--ink)}}
+.err{color:var(--acc);font-size:14px;min-height:20px;margin-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:400}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--pan);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:22px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.q{margin:18px 0}
+.q label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.q label input{width:auto}
+.q label.right{background:var(--okb)}.q label.wrong{background:var(--acc2)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9}
+nav.bot{display:none}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ nav.side{display:none}
+ nav.bot{display:flex;position:fixed;bottom:0;left:0;right:0;background:#141414;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5;justify-content:space-around}
+ nav.bot a{color:#cfc9c0;text-decoration:none;font-size:12px;display:grid;place-items:center;padding:6px 4px;min-width:56px;border-radius:8px}
+ nav.bot a.on{color:#fff;background:#2a2723}
+ nav.bot svg{width:22px;height:22px}
+ .mobtop{display:flex!important}
+}
+.mobtop{display:none;justify-content:space-between;align-items:center;margin-bottom:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"><div class="login"><div style="color:#f2efea">Loading Bando Hub…</div></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const URL_='https://jtbvdfnmedecrqjrdwpf.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp0YnZkZm5tZWRlY3JxanJkd3BmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjg5OTYsImV4cCI6MjExMjg0NDk5Nn0.U-3-BEVgIHGKzcwXMv5-8uKBybTsvwe3YORnFrSVyVA';
+const DOMAIN='team.thebandoatl.com';
+const sb=supabase.createClient(URL_,KEY,{auth:{persistSession:true,storageKey:'bando-hub-auth'}});
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rank=r=>({admin:3,leadership:2,crew:1}[r]||0);
+const S={me:null,people:[],cache:{}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600);return false};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+const person=id=>S.people.find(p=>p.id===id);
+const pname=id=>{const p=person(id);return p?(p.full_name||p.username):'Unassigned'};
+const ROLE_L={admin:'Admin',leadership:'Leadership',crew:'Crew',pending:'Waiting for access'};
+const EXAM_L={crew:'Crew',team_leader:'Team leader',leadership:'Leadership'};
+const uname=u=>u.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
+const mail=u=>uname(u)+'@'+DOMAIN;
+
+const ICON={today:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',docs:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',training:'<path d="M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5"/>',team:'<path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 1 3 3 3 5"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const NAV=[['today','Today',1],['tasks','Tasks',1],['docs','Docs',1],['training','Training',1],['team','Team',2]];
+const SOON=[['Schedule','P2'],['Call-outs','P2'],['Checklists','P2'],['Daily report','P2'],['Time clock','P3'],['Sales','P3'],['Ordering','P4'],['Vendor bills','P4']];
+
+// ---------- markdown (safe, small) ----------
+function md(src){
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let out='',list=null;
+  const close=()=>{if(list){out+=`</${list}>`;list=null}};
+  for(const line of String(src||'').split('\n')){
+    let m;
+    if(m=line.match(/^(#{1,3})\s+(.*)/)){close();const n=m[1].length+1;out+=`<h${n}>${inl(m[2])}</h${n}>`}
+    else if(m=line.match(/^\s*[-*]\s+(.*)/)){if(list!=='ul'){close();out+='<ul>';list='ul'}out+=`<li>${inl(m[1])}</li>`}
+    else if(m=line.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out+='<ol>';list='ol'}out+=`<li>${inl(m[1])}</li>`}
+    else if(!line.trim()){close()}
+    else{close();out+=`<p>${inl(line)}</p>`}
+  }
+  close();return out;
+}
+
+// ---------- auth screens ----------
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) return loginScreen();
+  await loadMe();
+}
+async function loadMe(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user) return loginScreen();
+  const {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  S.me=data;
+  if(!data||data.role==='pending'||!data.active) return pendingScreen();
+  await loadPeople();
+  route();
+}
+async function loadPeople(){const {data}=await sb.from('profiles').select('*').order('full_name');S.people=data||[]}
+
+async function loginScreen(){
+  const {data:hasAdmin}=await sb.rpc('has_admin');
+  const setup=hasAdmin===false;
+  $('#root').innerHTML=`<div class="login"><div class="card">
+   <div class="brand">Bando <span>Hub</span></div>
+   <p class="mut" style="margin-top:0">${setup?'First-time setup: create the admin account.':'Sign in with your username and password.'}</p>
+   <form id="lf">
+    ${setup?'<label for="fn">Full name</label><input id="fn" required autocomplete="name">':''}
+    <label for="un">Username</label><input id="un" required autocomplete="username" autocapitalize="none">
+    <label for="pw">Password</label><input id="pw" type="password" required minlength="8" autocomplete="${setup?'new-password':'current-password'}">
+    <div class="err" id="le"></div>
+    <button class="acc" style="width:100%;margin-top:6px">${setup?'Create admin account':'Sign in'}</button>
+   </form>
+   <p class="mut" style="font-size:13px;margin-bottom:0">Forgot your password? Ask an admin to reset it.</p>
+  </div></div>`;
+  $('#lf').onsubmit=async e=>{
+    e.preventDefault();$('#le').textContent='';
+    const u=$('#un').value,p=$('#pw').value;
+    if(!uname(u)){$('#le').textContent='Enter a username.';return}
+    let r;
+    if(setup) r=await sb.auth.signUp({email:mail(u),password:p,options:{data:{username:uname(u),full_name:$('#fn').value.trim()}}});
+    else r=await sb.auth.signInWithPassword({email:mail(u),password:p});
+    if(r.error){$('#le').textContent=r.error.message.includes('Invalid login')?'Wrong username or password.':r.error.message;return}
+    loadMe();
+  };
+}
+function pendingScreen(){
+  $('#root').innerHTML=`<div class="login"><div class="card"><div class="brand">Bando <span>Hub</span></div>
+   <h2>${S.me&&!S.me.active?'Your account is turned off':'Waiting for access'}</h2>
+   <p class="mut">An admin needs to give your account a role before you can use the hub.</p>
+   <button class="ghost" id="so">Sign out</button></div></div>`;
+  $('#so').onclick=signOut;
+}
+async function signOut(){await sb.auth.signOut();S.me=null;S.cache={};location.hash='';loginScreen()}
+
+// ---------- shell ----------
+function shell(cur,html){
+  const r=rank(S.me.role);
+  const nav=NAV.filter(n=>r>=n[2]);
+  $('#root').innerHTML=`<div class="app">
+   <nav class="side" aria-label="Main">
+    <div class="brand">Bando <span>Hub</span></div>
+    ${nav.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?'on':''}">${n[1]}</a>`).join('')}
+    <div class="grp">Coming next</div>
+    ${SOON.map(s=>`<a class="off" aria-disabled="true">${s[0]}<small>${s[1]}</small></a>`).join('')}
+    <div class="me"><a href="#me" class="${cur==='me'?'on':''}">${esc(S.me.full_name||S.me.username)}<small>${ROLE_L[S.me.role]}</small></a></div>
+   </nav>
+   <main id="main"><div class="mobtop"><div class="brand" style="padding:0;font-weight:700;font-size:20px">Bando <span style="color:var(--acc)">Hub</span></div><a href="#me" class="pill n" style="text-decoration:none">${esc(S.me.full_name||S.me.username)}</a></div>${html}</main>
+   <nav class="bot" aria-label="Main">${nav.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?'on':''}">${ico(n[0])}${n[1]}</a>`).join('')}</nav>
+  </div>`;
+}
+
+const routes={today,tasks,docs,training,team,me:mePage,doc:docView};
+function route(){
+  if(!S.me) return;
+  const [r,arg]=(location.hash.slice(1)||'today').split('-');
+  (routes[r]||today)(arg);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+async function q(key,fn){ // cached query: return cache now, refresh after
+  const fresh=fn().then(({data,error})=>{if(error)throw error;S.cache[key]=data;return data});
+  return S.cache[key]?{data:S.cache[key],fresh}:{data:await fresh,fresh:null};
+}
+async function render(key,fn,draw){
+  const {data,fresh}=await q(key,fn);draw(data);
+  if(fresh) fresh.then(d=>{if(JSON.stringify(d)!==JSON.stringify(data))draw(d)}).catch(()=>{});
+}
+
+// ---------- Today ----------
+async function today(){
+  const r=rank(S.me.role);
+  const h=new Date().getHours();
+  const hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  shell('today',`<div class="bar"><div><h1>${hi}, ${esc((S.me.full_name||S.me.username).split(' ')[0])}</h1><div class="mut">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div></div></div>
+   <div class="grid" id="stats"></div>
+   <div class="grid" style="margin-top:14px;align-items:start">
+    <div class="card"><div class="bar" style="margin:0 0 8px"><h2 style="margin:0">Announcements</h2>${r>=2?'<button class="sm" id="na">Post</button>':''}</div><div class="list" id="ann"></div></div>
+    <div class="card"><div class="bar" style="margin:0 0 8px"><h2 style="margin:0">My tasks</h2><a href="#tasks" class="mut" style="font-size:14px">All tasks</a></div><div class="list" id="mt"></div></div>
+   </div>
+   <h2 style="margin-top:28px">Coming to the hub next</h2>
+   <div class="grid">${[['Schedule and call-outs','Weekly schedule, open shifts sent to the backup list, attendance log.','Phase 2'],['Checklists and nightly report','Opening, closing and prep sign-offs; a report to Terry at close.','Phase 2'],['Time clock and sales','Clock in with manager codes; Square, Wix and Uber Eats sales.','Phase 3'],['Ordering and bills','Counts, par levels, the order to Berto, Sam\'s Club list, vendor bills.','Phase 4']].map(c=>`<div class="card soon"><span class="pill n">${c[2]}</span><h3 style="margin-top:8px">${c[0]}</h3><div class="mut" style="font-size:14px">${c[1]}</div></div>`).join('')}</div>`);
+  if($('#na')) $('#na').onclick=()=>dlg(`<h2>New announcement</h2><label for="ab">Message</label><textarea id="ab" required></textarea>`,async()=>{
+    const {error}=await sb.from('announcements').insert({body:$('#ab').value.trim()});if(error)return toast(error.message);delete S.cache.ann;today();});
+  render('ann',()=>sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(5),d=>{
+    $('#ann')&&($('#ann').innerHTML=d.length?d.map(a=>`<div><div>${esc(a.body)}</div><div class="mut" style="font-size:13px">${esc(pname(a.created_by))} · ${new Date(a.created_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}${r>=2?` · <a href="#" data-del="${a.id}">Remove</a>`:''}</div></div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">'):'<div class="mut">No announcements.</div>');
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.preventDefault();await sb.from('announcements').delete().eq('id',b.dataset.del);delete S.cache.ann;today()});
+  });
+  render('tasks',()=>sb.from('tasks').select('*').order('due',{nullsFirst:false}),d=>{
+    const mine=d.filter(t=>t.assignee===S.me.id&&t.status!=='done');
+    const over=d.filter(t=>t.status!=='done'&&t.due&&t.due<todayStr());
+    const open=d.filter(t=>t.status!=='done');
+    if(!$('#stats'))return;
+    $('#stats').innerHTML=[['My open tasks',mine.length],[r>=2?'Open tasks, whole team':'Open tasks',open.length],['Overdue',over.length]].map(s=>`<div class="card"><div class="mut" style="font-size:14px">${s[0]}</div><div class="stat" ${s[0]==='Overdue'&&s[1]?'style="color:var(--acc)"':''}>${s[1]}</div></div>`).join('');
+    $('#mt').innerHTML=mine.length?mine.slice(0,6).map(taskRow).join(''):'<div class="mut">Nothing assigned to you.</div>';
+    bindTasks(today);
+  });
+}
+
+// ---------- Tasks ----------
+function taskRow(t){
+  const over=t.status!=='done'&&t.due&&t.due<todayStr();
+  return `<div class="row"><button class="chk ${t.status==='done'?'on':''}" data-t="${t.id}" aria-label="Mark ${esc(t.title)} ${t.status==='done'?'not done':'done'}"></button>
+   <div class="grow"><div style="${t.status==='done'?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.title)}</div>
+   <div class="mut" style="font-size:13px">${esc(pname(t.assignee))}${t.due?` · <span style="${over?'color:var(--acc);font-weight:600':''}">${over?'Overdue ':'Due '}${fmtDate(t.due)}</span>`:''}${t.notes?' · '+esc(t.notes.slice(0,80)):''}</div></div>
+   ${t.priority==='high'?'<span class="pill">High</span>':''}
+   ${rank(S.me.role)>=2?`<button class="ghost sm" data-e="${t.id}">Edit</button>`:''}</div>`;
+}
+function bindTasks(again){
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{
+    const t=(S.cache.tasks||[]).find(x=>x.id==b.dataset.t);const done=t.status!=='done';
+    t.status=done?'done':'todo';again();
+    await sb.from('tasks').update({status:t.status,done_at:done?new Date().toISOString():null}).eq('id',t.id);
+  });
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>taskForm((S.cache.tasks||[]).find(x=>x.id==b.dataset.e)));
+}
+let taskTab='open';
+async function tasks(){
+  const r=rank(S.me.role);
+  shell('tasks',`<div class="bar"><div><h1>Tasks</h1><div class="mut">${r>=2?'Everything open across the team.':'Tasks assigned to you.'}</div></div><button class="acc" id="nt">New task</button></div>
+   <div class="tabs">${[['open','Open'],['mine','Mine'],['done','Done']].map(t=>`<button data-tab="${t[0]}" class="${taskTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>
+   <div class="list" id="tl"></div>`);
+  $('#nt').onclick=()=>taskForm();
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{taskTab=b.dataset.tab;tasks()});
+  render('tasks',()=>sb.from('tasks').select('*').order('due',{nullsFirst:false}),d=>{
+    let l=d.filter(t=>taskTab==='done'?t.status==='done':t.status!=='done');
+    if(taskTab==='mine')l=l.filter(t=>t.assignee===S.me.id);
+    if(!$('#tl'))return;
+    $('#tl').innerHTML=l.length?l.map(taskRow).join(''):'<div class="card mut">No tasks here.</div>';
+    bindTasks(tasks);
+  });
+}
+function taskForm(t){
+  const r=rank(S.me.role);
+  const ppl=S.people.filter(p=>p.active&&p.role!=='pending');
+  dlg(`<h2>${t?'Edit task':'New task'}</h2>
+   <label for="tt">Task</label><input id="tt" required value="${esc(t?.title)}">
+   <label for="ta">Assign to</label><select id="ta" ${r<2?'disabled':''}>${ppl.map(p=>`<option value="${p.id}" ${(t?t.assignee:S.me.id)===p.id?'selected':''}>${esc(p.full_name||p.username)}</option>`).join('')}</select>
+   <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+    <div><label for="td">Due</label><input id="td" type="date" value="${esc(t?.due)}"></div>
+    <div><label for="tp">Priority</label><select id="tp">${['low','normal','high'].map(p=>`<option ${((t?.priority)||'normal')===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+   <label for="tn">Notes</label><textarea id="tn" style="min-height:80px">${esc(t?.notes)}</textarea>`,
+  async()=>{
+    const row={title:$('#tt').value.trim(),assignee:r<2?S.me.id:$('#ta').value,due:$('#td').value||null,priority:$('#tp').value,notes:$('#tn').value};
+    const {error}=t?await sb.from('tasks').update(row).eq('id',t.id):await sb.from('tasks').insert(row);
+    if(error)return toast(error.message);delete S.cache.tasks;route();
+  },t&&r>=2?async()=>{await sb.from('tasks').delete().eq('id',t.id);delete S.cache.tasks;route()}:null);
+}
+
+// ---------- Docs ----------
+let docCat='All',docQ='';
+async function docs(){
+  const r=rank(S.me.role);
+  shell('docs',`<div class="bar"><div><h1>Docs</h1><div class="mut">Handbooks, SOPs and policies.</div></div>${r>=2?'<button class="acc" id="nd">New doc</button>':''}</div>
+   <input id="ds" placeholder="Search docs" value="${esc(docQ)}" style="max-width:420px;margin-bottom:12px" aria-label="Search docs">
+   <div class="tabs" id="dc"></div><div class="list" id="dl"></div>`);
+  if($('#nd'))$('#nd').onclick=()=>docForm();
+  render('docs',()=>sb.from('docs').select('id,title,category,min_role,drive_url,updated_at,body').order('sort').order('title'),d=>{
+    if(!$('#dl'))return;
+    const cats=['All',...new Set(d.map(x=>x.category))];
+    $('#dc').innerHTML=cats.map(c=>`<button data-c="${esc(c)}" class="${docCat===c?'on':''}">${esc(c)}</button>`).join('');
+    const draw=()=>{
+      const qq=docQ.toLowerCase();
+      const l=d.filter(x=>(docCat==='All'||x.category===docCat)&&(!qq||(x.title+' '+x.body).toLowerCase().includes(qq)));
+      $('#dl').innerHTML=l.length?l.map(x=>`<a class="row" href="#doc-${x.id}" style="text-decoration:none"><div class="grow"><div style="font-weight:600">${esc(x.title)}</div><div class="mut" style="font-size:13px">${esc(x.category)}${x.min_role!=='crew'?' · '+ROLE_L[x.min_role]+' only':''}</div></div><span class="mut">›</span></a>`).join(''):'<div class="card mut">No docs found.</div>';
+    };
+    draw();
+    document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{docCat=b.dataset.c;docs()});
+    $('#ds').oninput=e=>{docQ=e.target.value;draw()};
+  });
+}
+async function docView(id){
+  const r=rank(S.me.role);
+  const c=(S.cache.docs||[]).find(x=>x.id==id);
+  const draw=x=>shell('docs',`<div class="bar"><a href="#docs" class="mut">‹ All docs</a>${r>=2?'<button class="ghost sm" id="ed">Edit</button>':''}</div>
+    <article class="doc"><span class="pill n">${esc(x.category)}</span><h1 style="margin-top:10px">${esc(x.title)}</h1>
+    <div class="mut" style="font-size:13px">Updated ${new Date(x.updated_at).toLocaleDateString()}${x.drive_url?` · <a href="${esc(x.drive_url)}" target="_blank" rel="noopener">Original in Drive</a>`:''}</div>
+    <div style="margin-top:14px">${md(x.body)||'<p class="mut">No content yet.</p>'}</div></article>`);
+  if(c)draw(c);
+  const {data}=await sb.from('docs').select('*').eq('id',id).single();
+  if(!data){shell('docs','<div class="card">This doc is not available.</div>');return}
+  draw(data);
+  if($('#ed'))$('#ed').onclick=()=>docForm(data);
+}
+function docForm(x){
+  const r=rank(S.me.role);
+  dlg(`<h2>${x?'Edit doc':'New doc'}</h2>
+   <label for="dt">Title</label><input id="dt" required value="${esc(x?.title)}">
+   <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+    <div><label for="dca">Category</label><input id="dca" value="${esc(x?.category||'General')}" list="cats"><datalist id="cats">${['Handbooks','SOPs','Policies','Checklists','Forms','Training'].map(c=>`<option>${c}</option>`).join('')}</datalist></div>
+    <div><label for="dr">Who can see it</label><select id="dr">${['crew','leadership','admin'].filter(o=>rank(o)<=r).map(o=>`<option value="${o}" ${(x?.min_role||'crew')===o?'selected':''}>${o==='crew'?'Everyone':ROLE_L[o]+' and up'}</option>`).join('')}</select></div></div>
+   <label for="db">Content</label><textarea id="db" style="min-height:240px" placeholder="# Heading&#10;- bullet&#10;1. step">${esc(x?.body)}</textarea>
+   <div class="mut" style="font-size:13px">Use # for headings, - for bullets, 1. for steps, **bold**.</div>
+   <label for="du">Drive link (optional)</label><input id="du" type="url" value="${esc(x?.drive_url)}">`,
+  async()=>{
+    const row={title:$('#dt').value.trim(),category:$('#dca').value.trim()||'General',min_role:$('#dr').value,body:$('#db').value,drive_url:$('#du').value.trim(),updated_at:new Date().toISOString(),updated_by:S.me.id};
+    const res=x?await sb.from('docs').update(row).eq('id',x.id).select().single():await sb.from('docs').insert(row).select().single();
+    if(res.error)return toast(res.error.message);delete S.cache.docs;location.hash='doc-'+res.data.id;route();
+  },x?async()=>{await sb.from('docs').delete().eq('id',x.id);delete S.cache.docs;location.hash='docs'}:null);
+}
+
+// ---------- Training ----------
+async function training(arg){
+  const r=rank(S.me.role);
+  shell('training',`<div class="bar"><div><h1>Training</h1><div class="mut">Study material and exams for each role.</div></div>${r>=2?'<button class="acc" id="ne">New exam</button>':''}</div>
+   <div class="grid" id="ex"></div>
+   <h2 style="margin-top:28px">${r>=2?'Results, whole team':'My results'}</h2><div class="scroll"><table class="stack" id="res"><tbody><tr><td class="mut">Loading…</td></tr></tbody></table></div>`);
+  if($('#ne'))$('#ne').onclick=()=>examForm();
+  const [{data:ex},{data:at}]=await Promise.all([sb.from('exams').select('*').order('role').order('title'),sb.from('exam_attempts').select('*').order('created_at',{ascending:false}).limit(200)]);
+  S.cache.exams=ex||[];
+  if(!$('#ex'))return;
+  $('#ex').innerHTML=(ex||[]).length?ex.map(e=>{
+    const mine=(at||[]).filter(a=>a.exam_id===e.id&&a.user_id===S.me.id);
+    const best=mine.reduce((m,a)=>Math.max(m,a.score),-1);
+    return `<div class="card"><span class="pill n">${EXAM_L[e.role]}</span><h3 style="margin-top:8px">${esc(e.title)}</h3><div class="mut" style="font-size:14px">${esc(e.description)}</div>
+     <div class="mut" style="font-size:13px;margin:8px 0">${e.questions.length} questions · pass mark ${e.pass_mark}%${best>=0?` · your best ${best}%`:''}</div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap">${best>=e.pass_mark?'<span class="pill g">Passed</span>':''}<button class="sm" data-take="${e.id}">${mine.length?'Retake':'Start exam'}</button>${r>=2?`<button class="ghost sm" data-ee="${e.id}">Edit</button>`:''}</div></div>`}).join(''):'<div class="card mut">No exams yet.</div>';
+  const ename=id=>(ex||[]).find(e=>e.id===id)?.title||'';
+  $('#res').innerHTML=(at||[]).length?`<thead><tr>${r>=2?'<th>Person</th>':''}<th>Exam</th><th>Score</th><th>Result</th><th>Date</th></tr></thead><tbody>${at.map(a=>`<tr>${r>=2?`<td>${esc(pname(a.user_id))}</td>`:''}<td>${esc(ename(a.exam_id))}</td><td>${a.score}%</td><td>${a.passed?'<span class="pill g">Passed</span>':'<span class="pill">Not yet</span>'}</td><td>${new Date(a.created_at).toLocaleDateString()}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="mut">No results yet.</td></tr></tbody>';
+  document.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>takeExam(ex.find(e=>e.id==b.dataset.take)));
+  document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=async()=>{const e=ex.find(x=>x.id==b.dataset.ee);const {data:k}=await sb.from('exam_keys').select('answers').eq('exam_id',e.id).maybeSingle();examForm(e,k?.answers||[])});
+}
+function takeExam(e){
+  shell('training',`<div class="bar"><a href="#training" class="mut">‹ Training</a></div>
+   <article class="doc"><span class="pill n">${EXAM_L[e.role]}</span><h1 style="margin-top:10px">${esc(e.title)}</h1><div class="mut">Pass mark ${e.pass_mark}%</div>
+   <form id="xf">${e.questions.map((q,i)=>`<fieldset class="q" style="border:0;padding:0"><legend style="font-weight:600">${i+1}. ${esc(q.q)}</legend>${q.options.map((o,j)=>`<label id="l${i}_${j}"><input type="radio" name="q${i}" value="${j}" required> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
+   <div id="xr"></div><button class="acc" id="xs">Submit answers</button></form></article>`);
+  $('#xf').onsubmit=async ev=>{
+    ev.preventDefault();
+    const ans=e.questions.map((_,i)=>+document.querySelector(`input[name=q${i}]:checked`).value);
+    $('#xs').disabled=true;
+    const {data,error}=await sb.rpc('submit_exam',{p_exam:e.id,p_answers:ans});
+    if(error){$('#xs').disabled=false;return toast(error.message)}
+    data.key.forEach((k,i)=>{const L=$(`#l${i}_${k}`);L&&L.classList.add('right');if(ans[i]!==k){const W=$(`#l${i}_${ans[i]}`);W&&W.classList.add('wrong')}});
+    document.querySelectorAll('#xf input').forEach(i=>i.disabled=true);
+    $('#xr').innerHTML=`<div class="card" style="margin:16px 0;background:${data.passed?'var(--okb)':'var(--acc2)'}"><div class="stat">${data.score}%</div><div>${data.right} of ${data.total} right. ${data.passed?'Passed.':'Not passed yet. Study the green answers and try again.'}</div></div>`;
+    $('#xs').outerHTML='<a href="#training" class="pill n" style="text-decoration:none;font-size:15px;padding:10px 16px">Back to training</a>';
+  };
+}
+function examForm(e,key=[]){
+  const qs=e?e.questions.map((q,i)=>({...q,a:key[i]??0})):[{q:'',options:['','','',''],a:0}];
+  const qhtml=(q,i)=>`<div class="card" style="margin-top:10px;padding:12px" data-qi="${i}"><label>Question ${i+1}</label><input class="qq" value="${esc(q.q)}" required>
+    ${q.options.map((o,j)=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="radio" name="a${i}" value="${j}" ${q.a===j?'checked':''} style="width:auto" aria-label="Correct answer ${j+1}"><input class="qo" value="${esc(o)}" placeholder="Option ${j+1}"></div>`).join('')}</div>`;
+  dlg(`<h2>${e?'Edit exam':'New exam'}</h2>
+   <label for="et">Title</label><input id="et" required value="${esc(e?.title)}">
+   <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+    <div><label for="er">For role</label><select id="er">${Object.entries(EXAM_L).map(([k,v])=>`<option value="${k}" ${(e?.role||'crew')===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div><label for="ep">Pass mark %</label><input id="ep" type="number" min="1" max="100" value="${e?.pass_mark||80}"></div></div>
+   <label for="ed2">Description</label><input id="ed2" value="${esc(e?.description)}">
+   <div class="mut" style="font-size:13px;margin-top:10px">Pick the circle next to the correct answer. Empty options are left out.</div>
+   <div id="qz">${qs.map(qhtml).join('')}</div>
+   <button type="button" class="ghost sm" id="aq" style="margin-top:10px">Add question</button>`,
+  async()=>{
+    const Q=[],A=[];
+    document.querySelectorAll('[data-qi]').forEach((c,i)=>{
+      const opts=[...c.querySelectorAll('.qo')].map(x=>x.value.trim());
+      const a=+(c.querySelector(`input[name=a${i}]:checked`)?.value||0);
+      const keep=opts.map((o,j)=>[o,j]).filter(x=>x[0]);
+      Q.push({q:c.querySelector('.qq').value.trim(),options:keep.map(x=>x[0])});A.push(Math.max(0,keep.findIndex(x=>x[1]===a)));
+    });
+    const row={title:$('#et').value.trim(),role:$('#er').value,pass_mark:+$('#ep').value||80,description:$('#ed2').value,questions:Q};
+    const res=e?await sb.from('exams').update(row).eq('id',e.id).select().single():await sb.from('exams').insert(row).select().single();
+    if(res.error)return toast(res.error.message);
+    const k=await sb.from('exam_keys').upsert({exam_id:res.data.id,answers:A});
+    if(k.error)return toast(k.error.message);
+    training();
+  },e?async()=>{await sb.from('exams').delete().eq('id',e.id);training()}:null);
+  $('#aq').onclick=()=>{const n=document.querySelectorAll('[data-qi]').length;$('#qz').insertAdjacentHTML('beforeend',qhtml({q:'',options:['','','',''],a:0},n))};
+}
+
+// ---------- Team ----------
+async function team(){
+  const r=rank(S.me.role);
+  if(r<2)return today();
+  shell('team',`<div class="bar"><div><h1>Team</h1><div class="mut">${S.people.filter(p=>p.active&&p.role!=='pending').length} active members</div></div>${r>=3?'<button class="acc" id="nm">Add team member</button>':''}</div>
+   <div class="scroll"><table class="stack" id="tm"></table></div>`);
+  if($('#nm'))$('#nm').onclick=()=>memberForm();
+  await loadPeople();
+  const {data:priv}=await sb.from('profile_private').select('*');
+  S.priv=priv||[];
+  const pv=id=>S.priv.find(x=>x.id===id)||{};
+  if(!$('#tm'))return;
+  $('#tm').innerHTML=`<thead><tr><th>Name</th><th>Role</th><th>Position</th><th>Phone</th><th>Username</th><th></th></tr></thead><tbody>${S.people.map(p=>`<tr style="${p.active?'':'opacity:.5'}"><td><b>${esc(p.full_name||'—')}</b>${p.active?'':' (off)'}</td><td>${p.role==='pending'?'<span class="pill">Needs role</span>':ROLE_L[p.role]}</td><td>${esc(p.position)}</td><td>${esc(pv(p.id).phone)}</td><td class="mut">${esc(p.username)}</td><td>${r>=3?`<button class="ghost sm" data-m="${p.id}">Edit</button>`:''}</td></tr>`).join('')}</tbody>`;
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>memberForm(person(b.dataset.m),pv(b.dataset.m)));
+}
+function memberForm(p,pv={}){
+  const self=p&&p.id===S.me.id;
+  dlg(`<h2>${p?'Edit '+esc(p.full_name||p.username):'Add team member'}</h2>
+   <label for="mn">Full name</label><input id="mn" required value="${esc(p?.full_name)}">
+   ${p?'':`<label for="mu">Username</label><input id="mu" required autocapitalize="none"><label for="mp">Temporary password (8+ characters)</label><input id="mp" required minlength="8" autocomplete="new-password"><div class="mut" style="font-size:13px">Give these to the person; they can change the password under their name.</div>`}
+   <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+    <div><label for="mr">Role</label><select id="mr" ${self?'disabled':''}>${['crew','leadership','admin'].map(o=>`<option value="${o}" ${(p?.role||'crew')===o?'selected':''}>${ROLE_L[o]}</option>`).join('')}</select></div>
+    <div><label for="mpos">Position</label><input id="mpos" value="${esc(p?.position)}" placeholder="Crew member, Team leader…"></div>
+    <div><label for="mph">Phone</label><input id="mph" type="tel" value="${esc(pv.phone)}"></div>
+    <div><label for="mem">Email</label><input id="mem" type="email" value="${esc(pv.email)}"></div>
+    <div><label for="mh">Hire date</label><input id="mh" type="date" value="${esc(p?.hire_date)}"></div>
+    <div><label for="mpt">Pay type</label><input id="mpt" value="${esc(pv.pay_type)}" placeholder="Hourly W-2"></div></div>
+   <label for="mec">Emergency contact</label><input id="mec" value="${esc(pv.emergency_contact)}">
+   ${p&&!self?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="ma" style="width:auto" ${p.active?'checked':''}> Account active</label>`:''}`,
+  async()=>{
+    let id=p?.id;
+    if(!p){
+      const tmp=supabase.createClient(URL_,KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'bando-hub-tmp'}});
+      const u=uname($('#mu').value);
+      if(S.people.some(x=>x.username===u))return toast('That username is taken.');
+      const {data,error}=await tmp.auth.signUp({email:mail(u),password:$('#mp').value,options:{data:{username:u,full_name:$('#mn').value.trim()}}});
+      if(error)return toast(error.message);
+      id=data.user.id;
+    }
+    const up={full_name:$('#mn').value.trim(),position:$('#mpos').value.trim(),hire_date:$('#mh').value||null};
+    if(!self)up.role=$('#mr').value;
+    if(p&&!self)up.active=$('#ma').checked;
+    const a=await sb.from('profiles').update(up).eq('id',id);
+    const b=await sb.from('profile_private').update({phone:$('#mph').value.trim(),email:$('#mem').value.trim(),emergency_contact:$('#mec').value.trim(),pay_type:$('#mpt').value.trim()}).eq('id',id);
+    if(a.error||b.error)return toast((a.error||b.error).message);
+    toast(p?'Saved':'Team member added');team();
+  });
+}
+
+// ---------- Me ----------
+function mePage(){
+  shell('me',`<h1>${esc(S.me.full_name||S.me.username)}</h1><div class="mut">${ROLE_L[S.me.role]} · username ${esc(S.me.username)}</div>
+   <div class="card" style="max-width:460px;margin-top:20px"><h2>Change password</h2><form id="cp"><label for="np">New password</label><input id="np" type="password" minlength="8" required autocomplete="new-password"><button style="margin-top:12px">Update password</button></form></div>
+   <button class="ghost" id="so" style="margin-top:20px">Sign out</button>`);
+  $('#cp').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('#np').value});toast(error?error.message:'Password updated');if(!error)$('#np').value=''};
+  $('#so').onclick=signOut;
+}
+
+// ---------- dialog helper ----------
+function dlg(inner,onSave,onDelete){
+  const d=document.createElement('dialog');
+  d.innerHTML=`<form method="dialog">${inner}<div class="acts">${onDelete?'<button type="button" class="ghost" id="dd" style="margin-right:auto;color:var(--acc)">Delete</button>':''}<button type="button" class="ghost" id="dx">Cancel</button><button class="acc" id="dsv">Save</button></div></form>`;
+  document.body.appendChild(d);d.showModal();
+  const f=d.querySelector('form');
+  d.querySelector('#dx').onclick=()=>{d.close();d.remove()};
+  if(onDelete){let armed=false;const b=d.querySelector('#dd');b.onclick=async()=>{if(!armed){armed=true;b.textContent='Tap again to delete';return}await onDelete();d.close();d.remove()}}
+  f.onsubmit=async e=>{e.preventDefault();const s=d.querySelector('#dsv');s.disabled=true;s.textContent='Saving…';let ok;try{ok=await onSave()}finally{if(ok===false){s.disabled=false;s.textContent='Save'}else if(d.open){d.close();d.remove()}}};
+}
+
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.me){S.me=null;loginScreen()}});
+boot();
+}
+</script>
+</body>
+</html>
