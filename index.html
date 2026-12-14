@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bando Hub</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Bando Hub">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://jtbvdfnmedecrqjrdwpf.supabase.co">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -229,13 +235,15 @@ async function today(){
   const h=new Date().getHours();
   const hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
   shell('today',`<div class="bar"><div><h1>${hi}, ${esc((S.me.full_name||S.me.username).split(' ')[0])}</h1><div class="mut">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div></div></div>
-   <div class="grid" id="stats"></div>
+   <div class="grid" id="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+   <div id="appban"></div>
    <div class="grid" style="margin-top:14px;align-items:start">
     <div class="card"><div class="bar" style="margin:0 0 8px"><h2 style="margin:0">Announcements</h2>${r>=2?'<button class="sm" id="na">Post</button>':''}</div><div class="list" id="ann"></div></div>
     <div class="card"><div class="bar" style="margin:0 0 8px"><h2 style="margin:0">My tasks</h2><a href="#tasks" class="mut" style="font-size:14px">All tasks</a></div><div class="list" id="mt"></div></div>
    </div>
    <h2 style="margin-top:28px">Coming to the hub next</h2>
    <div class="grid">${[['Schedule and call-outs','Weekly schedule, open shifts sent to the backup list, attendance log.','Phase 2'],['Checklists and nightly report','Opening, closing and prep sign-offs; a report to Terry at close.','Phase 2'],['Time clock and sales','Clock in with manager codes; Square, Wix and Uber Eats sales.','Phase 3'],['Ordering and bills','Counts, par levels, the order to Berto, Sam\'s Club list, vendor bills.','Phase 4']].map(c=>`<div class="card soon"><span class="pill n">${c[2]}</span><h3 style="margin-top:8px">${c[0]}</h3><div class="mut" style="font-size:14px">${c[1]}</div></div>`).join('')}</div>`);
+  appBanner();
   if($('#na')) $('#na').onclick=()=>dlg(`<h2>New announcement</h2><label for="ab">Message</label><textarea id="ab" required></textarea>`,async()=>{
     const {error}=await sb.from('announcements').insert({body:$('#ab').value.trim()});if(error)return toast(error.message);delete S.cache.ann;today();});
   render('ann',()=>sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(5),d=>{
@@ -473,11 +481,72 @@ function memberForm(p,pv={}){
   });
 }
 
+// ---------- app install + notifications ----------
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if($('#appcard'))appCard()});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64ToU8=b=>{const p='='.repeat((4-b.length%4)%4);const r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushState(){
+  if(!pushOK())return 'unsupported';
+  if(Notification.permission==='denied')return 'denied';
+  const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  return sub&&Notification.permission==='granted'?'on':'off';
+}
+async function enablePush(){
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('Notifications were not allowed');return}
+  const {data:key,error}=await sb.rpc('vapid_public');if(error)return toast(error.message);
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(key)});
+  const j=sub.toJSON();
+  const r=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:S.me.id,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,200)});
+  if(r.error)return toast(r.error.message);
+  toast('Notifications are on');appCard();
+}
+async function disablePush(){
+  const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}
+  toast('Notifications are off on this device');appCard();
+}
+async function appCard(){
+  const el=$('#appcard');if(!el)return;
+  const st=await pushState();
+  let install='';
+  if(isStandalone())install='<p>Installed on this device.</p>';
+  else if(deferredInstall)install='<p>Install Bando Hub as an app on this device.</p><button id="inst">Install app</button>';
+  else if(isIOS())install='<p>To install on iPhone or iPad: open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>. Notifications on iPhone only work from the installed app.</p>';
+  else install='<p>To install: in Chrome or Edge, use the install icon in the address bar or the menu, then <b>Install Bando Hub</b>. On a Mac in Safari, use File, then <b>Add to Dock</b>.</p>';
+  let notif='';
+  if(st==='unsupported')notif=isIOS()&&!isStandalone()?'<p class="mut">Install the app first, then turn on notifications from inside it.</p>':'<p class="mut">This browser cannot show notifications.</p>';
+  else if(st==='denied')notif='<p class="mut">Notifications are blocked for this site. Allow them in your browser or phone settings, then come back here.</p>';
+  else if(st==='on')notif='<p>Notifications are on for this device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost sm" id="ptest">Send a test</button><button class="ghost sm" id="poff">Turn off</button></div>';
+  else notif='<p>Get notified about new announcements and tasks assigned to you.</p><button class="acc" id="pon">Turn on notifications</button>';
+  el.innerHTML=`<h2>App and notifications</h2>${install}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${notif}`;
+  if($('#inst'))$('#inst').onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;appCard()};
+  if($('#pon'))$('#pon').onclick=enablePush;
+  if($('#poff'))$('#poff').onclick=disablePush;
+  if($('#ptest'))$('#ptest').onclick=async()=>{const {error}=await sb.rpc('push_test');toast(error?error.message:'Test sent. It should arrive in a few seconds.')};
+}
+async function appBanner(){
+  const el=$('#appban');if(!el)return;
+  let dismissed=false;try{dismissed=localStorage.getItem('hub-ban-off')==='1'}catch{}
+  if(dismissed)return;
+  const st=await pushState();
+  if(st==='on'||st==='denied'||(st==='unsupported'&&!isIOS()))return;
+  el.innerHTML=`<div class="card" style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="grow" style="flex:1;min-width:200px"><b>Get the app and notifications.</b> <span class="mut">Install Bando Hub on your phone or computer and get alerts for announcements and new tasks.</span></div><a href="#me" class="pill" style="text-decoration:none;padding:8px 14px;font-size:14px">Set up</a><button class="ghost sm" id="banx" aria-label="Dismiss">Not now</button></div>`;
+  $('#banx').onclick=()=>{try{localStorage.setItem('hub-ban-off','1')}catch{}el.innerHTML=''};
+}
+
 // ---------- Me ----------
 function mePage(){
   shell('me',`<h1>${esc(S.me.full_name||S.me.username)}</h1><div class="mut">${ROLE_L[S.me.role]} · username ${esc(S.me.username)}</div>
    <div class="card" style="max-width:460px;margin-top:20px"><h2>Change password</h2><form id="cp"><label for="np">New password</label><input id="np" type="password" minlength="8" required autocomplete="new-password"><button style="margin-top:12px">Update password</button></form></div>
+   <div class="card" id="appcard" style="max-width:460px;margin-top:14px"></div>
    <button class="ghost" id="so" style="margin-top:20px">Sign out</button>`);
+  appCard();
   $('#cp').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('#np').value});toast(error?error.message:'Password updated');if(!error)$('#np').value=''};
   $('#so').onclick=signOut;
 }
@@ -493,6 +562,7 @@ function dlg(inner,onSave,onDelete){
   f.onsubmit=async e=>{e.preventDefault();const s=d.querySelector('#dsv');s.disabled=true;s.textContent='Saving…';let ok;try{ok=await onSave()}finally{if(ok===false){s.disabled=false;s.textContent='Save'}else if(d.open){d.close();d.remove()}}};
 }
 
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.me){S.me=null;loginScreen()}});
 boot();
 }
