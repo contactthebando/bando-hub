@@ -121,10 +121,9 @@ const EXAM_L={crew:'Crew',team_leader:'Team leader',leadership:'Leadership'};
 const uname=u=>u.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
 const mail=u=>uname(u)+'@'+DOMAIN;
 
-const ICON={today:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',docs:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',training:'<path d="M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5"/>',team:'<path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 1 3 3 3 5"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const ICON={today:'<path d="M3 11l9-7 9 7M5 9.5V20h14V9.5"/>',schedule:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lists:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',order:'<path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/>',report:'<path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/>',sales:'<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',bills:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',docs:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',training:'<path d="M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5"/>',team:'<path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 1 3 3 3 5"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
-const NAV=[['today','Today',1],['tasks','Tasks',1],['docs','Docs',1],['training','Training',1],['team','Team',2]];
-const SOON=[['Schedule','P2'],['Call-outs','P2'],['Checklists','P2'],['Daily report','P2'],['Time clock','P3'],['Sales','P3'],['Ordering','P4'],['Vendor bills','P4']];
+const NAV=[['today','Today',1,1],['clock','Time clock',1,1],['schedule','Schedule',1,1],['tasks','Tasks',1,1],['lists','Checklists',1],['docs','Docs',1],['training','Training',1],['order','Ordering',1],['report','Nightly report',2],['sales','Sales',2],['bills','Vendor bills',2],['team','Team',2]];
 
 // ---------- markdown (safe, small) ----------
 function md(src){
@@ -202,16 +201,14 @@ function shell(cur,html){
    <nav class="side" aria-label="Main">
     <div class="brand">Bando <span>Hub</span></div>
     ${nav.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?'on':''}">${n[1]}</a>`).join('')}
-    <div class="grp">Coming next</div>
-    ${SOON.map(s=>`<a class="off" aria-disabled="true">${s[0]}<small>${s[1]}</small></a>`).join('')}
     <div class="me"><a href="#me" class="${cur==='me'?'on':''}">${esc(S.me.full_name||S.me.username)}<small>${ROLE_L[S.me.role]}</small></a></div>
    </nav>
    <main id="main"><div class="mobtop"><div class="brand" style="padding:0;font-weight:700;font-size:20px">Bando <span style="color:var(--acc)">Hub</span></div><a href="#me" class="pill n" style="text-decoration:none">${esc(S.me.full_name||S.me.username)}</a></div>${html}</main>
-   <nav class="bot" aria-label="Main">${nav.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?'on':''}">${ico(n[0])}${n[1]}</a>`).join('')}</nav>
+   <nav class="bot" aria-label="Main">${[...nav.filter(n=>n[3]),['more','More']].map(n=>`<a href="#${n[0]}" class="${(n[0]==='more'?!nav.some(x=>x[3]&&x[0]===cur):cur===n[0])?'on':''}">${ico(n[0])}${n[1]==='Time clock'?'Clock':n[1]}</a>`).join('')}</nav>
   </div>`;
 }
 
-const routes={today,tasks,docs,training,team,me:mePage,doc:docView};
+const routes={today,tasks,docs,training,team,me:mePage,doc:docView,clock,schedule,lists,sales,order,bills,report,more};
 function route(){
   if(!S.me) return;
   const [r,arg]=(location.hash.slice(1)||'today').split('-');
@@ -241,9 +238,8 @@ async function today(){
     <div class="card"><div class="bar" style="margin:0 0 8px"><h2 style="margin:0">Announcements</h2>${r>=2?'<button class="sm" id="na">Post</button>':''}</div><div class="list" id="ann"></div></div>
     <div class="card"><div class="bar" style="margin:0 0 8px"><h2 style="margin:0">My tasks</h2><a href="#tasks" class="mut" style="font-size:14px">All tasks</a></div><div class="list" id="mt"></div></div>
    </div>
-   <h2 style="margin-top:28px">Coming to the hub next</h2>
-   <div class="grid">${[['Schedule and call-outs','Weekly schedule, open shifts sent to the backup list, attendance log.','Phase 2'],['Checklists and nightly report','Opening, closing and prep sign-offs; a report to Terry at close.','Phase 2'],['Time clock and sales','Clock in with manager codes; Square, Wix and Uber Eats sales.','Phase 3'],['Ordering and bills','Counts, par levels, the order to Berto, Sam\'s Club list, vendor bills.','Phase 4']].map(c=>`<div class="card soon"><span class="pill n">${c[2]}</span><h3 style="margin-top:8px">${c[0]}</h3><div class="mut" style="font-size:14px">${c[1]}</div></div>`).join('')}</div>`);
-  appBanner();
+   <div class="grid" id="store" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>`);
+  appBanner();todayStore();
   if($('#na')) $('#na').onclick=()=>dlg(`<h2>New announcement</h2><label for="ab">Message</label><textarea id="ab" required></textarea>`,async()=>{
     const {error}=await sb.from('announcements').insert({body:$('#ab').value.trim()});if(error)return toast(error.message);delete S.cache.ann;today();});
   render('ann',()=>sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(5),d=>{
@@ -442,9 +438,10 @@ async function team(){
   await loadPeople();
   const {data:priv}=await sb.from('profile_private').select('*');
   S.priv=priv||[];
+  const {data:rates}=await sb.from('pay_rates').select('*');S.rates=rates||[];
   const pv=id=>S.priv.find(x=>x.id===id)||{};
   if(!$('#tm'))return;
-  $('#tm').innerHTML=`<thead><tr><th>Name</th><th>Role</th><th>Position</th><th>Phone</th><th>Username</th><th></th></tr></thead><tbody>${S.people.map(p=>`<tr style="${p.active?'':'opacity:.5'}"><td><b>${esc(p.full_name||'—')}</b>${p.active?'':' (off)'}</td><td>${p.role==='pending'?'<span class="pill">Needs role</span>':ROLE_L[p.role]}</td><td>${esc(p.position)}</td><td>${esc(pv(p.id).phone)}</td><td class="mut">${esc(p.username)}</td><td>${r>=3?`<button class="ghost sm" data-m="${p.id}">Edit</button>`:''}</td></tr>`).join('')}</tbody>`;
+  $('#tm').innerHTML=`<thead><tr><th>Name</th><th>Role</th><th>Position</th><th>Phone</th><th>Username</th><th>Backup</th><th></th></tr></thead><tbody>${S.people.map(p=>`<tr style="${p.active?'':'opacity:.5'}"><td><b>${esc(p.full_name||'—')}</b>${p.active?'':' (off)'}</td><td>${p.role==='pending'?'<span class="pill">Needs role</span>':ROLE_L[p.role]}</td><td>${esc(p.position)}</td><td>${esc(pv(p.id).phone)}</td><td class="mut">${esc(p.username)}</td><td>${p.backup?'<span class="pill g">Backup</span>':''}</td><td>${r>=3?`<button class="ghost sm" data-m="${p.id}">Edit</button>`:''}</td></tr>`).join('')}</tbody>`;
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>memberForm(person(b.dataset.m),pv(b.dataset.m)));
 }
 function memberForm(p,pv={}){
@@ -460,6 +457,8 @@ function memberForm(p,pv={}){
     <div><label for="mh">Hire date</label><input id="mh" type="date" value="${esc(p?.hire_date)}"></div>
     <div><label for="mpt">Pay type</label><input id="mpt" value="${esc(pv.pay_type)}" placeholder="Hourly W-2"></div></div>
    <label for="mec">Emergency contact</label><input id="mec" value="${esc(pv.emergency_contact)}">
+   <label for="mrate">Hourly pay rate ($, admin and leadership only see this)</label><input id="mrate" type="number" step="0.01" min="0" value="${esc(S.rates?.find(x=>x.user_id===p?.id)?.rate)}" style="max-width:160px">
+   <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input type="checkbox" id="mbk" style="width:auto" ${p?.backup?'checked':''}> On the backup list (gets call-out alerts to pick up open shifts)</label>
    ${p&&!self?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="ma" style="width:auto" ${p.active?'checked':''}> Account active</label>`:''}`,
   async()=>{
     let id=p?.id;
@@ -474,11 +473,453 @@ function memberForm(p,pv={}){
     const up={full_name:$('#mn').value.trim(),position:$('#mpos').value.trim(),hire_date:$('#mh').value||null};
     if(!self)up.role=$('#mr').value;
     if(p&&!self)up.active=$('#ma').checked;
+    up.backup=$('#mbk').checked;
+    if($('#mrate').value!==''){const pr=await sb.from('pay_rates').upsert({user_id:id,rate:+$('#mrate').value});if(pr.error)return toast(pr.error.message)}
     const a=await sb.from('profiles').update(up).eq('id',id);
     const b=await sb.from('profile_private').update({phone:$('#mph').value.trim(),email:$('#mem').value.trim(),emergency_contact:$('#mec').value.trim(),pay_type:$('#mpt').value.trim()}).eq('id',id);
     if(a.error||b.error)return toast((a.error||b.error).message);
     toast(p?'Saved':'Team member added');team();
   });
+}
+
+// ---------- store time helpers (all store times are Atlanta time) ----------
+const TZ='America/New_York';
+const etParts=d=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
+const storeDay=()=>etParts(new Date()).slice(0,10);
+const etToISO=s=>{const g=new Date(s+':00Z');const off=new Date(etParts(g)+':00Z')-g;return new Date(g-off).toISOString()};
+const addD=(s,n)=>{const d=new Date(s+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dow=s=>new Date(s+'T12:00Z').getUTCDay();
+const monday=s=>addD(s,-((dow(s)+6)%7));
+const dayL=s=>new Date(s+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
+const tL=t=>{if(!t)return'';let [h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap};
+const fmtT=ts=>ts?new Date(ts).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}):'';
+const fmtDT=ts=>ts?new Date(ts).toLocaleString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const shiftHrs=s=>{const a=s.start_t.split(':'),b=s.end_t.split(':');let h=(+b[0]+b[1]/60)-(+a[0]+a[1]/60);if(h<=0)h+=24;return h};
+const entHrs=e=>Math.max(0,((e.clock_out?new Date(e.clock_out):new Date())-new Date(e.clock_in))/36e5-(e.break_min||0)/60);
+const h2=n=>(Math.round(n*100)/100).toFixed(2);
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const actives=()=>S.people.filter(p=>p.active&&p.role!=='pending');
+const ppl=(sel,blank)=>`${blank?`<option value="">${blank}</option>`:''}${actives().map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.full_name||p.username)}</option>`).join('')}`;
+const two=(a,b)=>`<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><div>${a}</div><div>${b}</div></div>`;
+const weekNav=(label)=>`<div style="display:flex;gap:6px;align-items:center"><button class="ghost sm" id="wp" aria-label="Previous week">‹</button><span id="wl" style="font-size:14px">${label}</span><button class="ghost sm" id="wn" aria-label="Next week">›</button></div>`;
+const isCur=c=>location.hash.slice(1).split('-')[0]===c;
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a text or email.')}catch{dlg(`<h2>Copy this</h2><textarea style="min-height:240px">${esc(t)}</textarea>`,()=>{})}}
+
+// ---------- More (mobile) ----------
+function more(){
+  const r=rank(S.me.role);
+  shell('more',`<h1>More</h1><div class="list" style="margin-top:16px">${NAV.filter(n=>r>=n[2]).map(n=>`<a class="row" href="#${n[0]}" style="text-decoration:none"><span style="width:24px;display:inline-flex">${ico(n[0])}</span><div class="grow">${n[1]}</div><span class="mut">›</span></a>`).join('')}<a class="row" href="#me" style="text-decoration:none"><span style="width:24px;display:inline-flex">${ico('me')}</span><div class="grow">My account, app and notifications</div><span class="mut">›</span></a></div>`);
+}
+
+// ---------- Today: store cards ----------
+async function todayStore(){
+  const el=$('#store');if(!el)return;
+  const day=storeDay();
+  const [{data:sh},{data:op},{data:T},{data:R},{data:on}]=await Promise.all([
+    sb.from('shifts').select('*').eq('user_id',S.me.id).gte('day',day).order('day').order('start_t').limit(1),
+    sb.from('shifts').select('id').eq('status','open').gte('day',day),
+    sb.from('checklist_templates').select('id,items').eq('active',true),
+    sb.from('checklist_runs').select('template_id,items,completed_at').eq('day',day),
+    sb.from('time_entries').select('id,clock_in').eq('user_id',S.me.id).is('clock_out',null)]);
+  if(!$('#store'))return;
+  const next=sh?.[0];const mine=on?.[0];
+  const done=(R||[]).filter(x=>x.completed_at).length;
+  $('#store').innerHTML=[
+    ['#clock','Time clock',mine?'On the clock':'Off the clock',mine?'Since '+fmtT(mine.clock_in):'Tap to clock in'],
+    ['#schedule','Your next shift',next?dayL(next.day):'None scheduled',next?tL(next.start_t)+' to '+tL(next.end_t):'Check the schedule'],
+    ['#schedule','Open shifts',String((op||[]).length),(op||[]).length?'Tap to pick one up':'All shifts covered'],
+    ['#lists','Checklists today',`${done} of ${(T||[]).length}`,'done']
+  ].map(c=>`<a class="card" href="${c[0]}" style="text-decoration:none;color:inherit"><div class="mut" style="font-size:14px">${c[1]}</div><div class="stat" style="font-size:26px;margin:6px 0">${esc(c[2])}</div><div class="mut" style="font-size:13px">${esc(c[3])}</div></a>`).join('');
+}
+
+// ---------- Time clock ----------
+let tsWeek=null;
+async function clock(){
+  const r=rank(S.me.role);const day=storeDay();
+  shell('clock',`<div class="bar"><div><h1>Time clock</h1><div class="mut">${dayL(day)} · Atlanta time</div></div></div>
+   <div class="grid" style="align-items:start"><div class="card" id="ck">Loading…</div>${r>=2?'<div class="card" id="code"></div>':''}</div>
+   ${r>=2?'<div class="card" style="margin-top:14px"><h2>On the clock now</h2><div class="list" id="onnow"></div></div>':''}
+   <div class="bar" style="margin-top:28px"><div><h2 style="margin:0">${r>=2?'Timesheets':'My hours'}</h2><div class="mut" style="font-size:13px">Week runs Monday to Sunday. Overtime is hours over 40 in the week.</div></div>${weekNav('')}</div>
+   ${r>=2?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="sm" id="csv">Download hours for payroll (CSV)</button><button class="ghost sm" id="addp">Add missed punch</button><button class="ghost sm" id="elog">Edit log</button></div>':''}
+   <div id="ts">Loading…</div>`);
+  if(r>=2)sb.rpc('today_code').then(({data,error})=>{if($('#code'))$('#code').innerHTML=`<div class="mut" style="font-size:14px">Today's store code</div><div class="stat" style="letter-spacing:.15em;margin:8px 0">${esc(error?'—':data)}</div><div class="mut" style="font-size:13px">Crew enter this code to clock in. It changes every day. Give it out in person at the store only.</div>`});
+  const [{data:open},{data:sh}]=await Promise.all([sb.from('time_entries').select('*').is('clock_out',null),sb.from('shifts').select('*').eq('day',day).eq('user_id',S.me.id)]);
+  if(!$('#ck'))return;
+  const mine=(open||[]).find(e=>e.user_id===S.me.id);
+  const shTxt=sh?.length?'Your shift today: '+sh.map(s=>tL(s.start_t)+' to '+tL(s.end_t)).join(', '):'You have no shift on the schedule today.';
+  $('#ck').innerHTML=mine?`<span class="pill g">On the clock</span><div class="stat" style="margin:10px 0">${fmtT(mine.clock_in)}</div><div class="mut">Clocked in · ${h2(entHrs(mine))} hours so far</div>
+     <label for="brk">Unpaid break minutes</label><input id="brk" type="number" min="0" value="0" style="max-width:140px">
+     <button class="acc" id="cout" style="margin-top:12px;width:100%">Clock out</button><div class="mut" style="font-size:13px;margin-top:8px">${shTxt}</div>`
+   :`<span class="pill n">Off the clock</span><form id="cinf">${r<2?'<label for="cc">Store code</label><input id="cc" inputmode="numeric" maxlength="6" required autocomplete="off" style="font-size:24px;letter-spacing:.2em;max-width:200px"><div class="mut" style="font-size:13px">Ask your shift lead for today\'s code.</div>':''}
+     <button class="acc" style="margin-top:12px;width:100%">Clock in</button></form><div class="mut" style="font-size:13px;margin-top:8px">${shTxt}</div>`;
+  if($('#cout'))$('#cout').onclick=async()=>{$('#cout').disabled=true;const {error}=await sb.rpc('clock_out',{p_break:+$('#brk').value||0});if(error){$('#cout').disabled=false;return toast(error.message)}toast('Clocked out');clock()};
+  if($('#cinf'))$('#cinf').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('clock_in',{p_code:$('#cc')?.value||''});if(error)return toast(error.message);toast('Clocked in');clock()};
+  if($('#onnow'))$('#onnow').innerHTML=(open||[]).length?open.map(e=>`<div class="row"><div class="grow"><b>${esc(pname(e.user_id))}</b><div class="mut" style="font-size:13px">In at ${fmtDT(e.clock_in)} · ${h2(entHrs(e))} h</div></div></div>`).join(''):'<div class="mut">Nobody is clocked in.</div>';
+  if($('#addp'))$('#addp').onclick=()=>entryForm();
+  if($('#elog'))$('#elog').onclick=editLog;
+  timesheet();
+}
+async function weekEntries(wk,uid){
+  let qy=sb.from('time_entries').select('*').gte('clock_in',etToISO(wk+'T00:00')).lt('clock_in',etToISO(addD(wk,7)+'T00:00')).order('clock_in');
+  if(uid)qy=qy.eq('user_id',uid);
+  const {data}=await qy;return data||[];
+}
+function sumWeek(E){
+  const by={};E.forEach(e=>(by[e.user_id]??=[]).push(e));
+  return Object.entries(by).map(([u,es])=>{const t=es.reduce((s,e)=>s+entHrs(e),0);return{u,es,t,reg:Math.min(40,t),ot:Math.max(0,t-40),miss:es.filter(e=>!e.clock_out&&etParts(new Date(e.clock_in)).slice(0,10)<storeDay()).length}}).sort((a,b)=>pname(a.u).localeCompare(pname(b.u)));
+}
+async function timesheet(){
+  const r=rank(S.me.role);const wk=tsWeek||monday(storeDay());
+  if(!$('#wl'))return;
+  $('#wl').textContent=dayL(wk)+' to '+dayL(addD(wk,6));
+  $('#wp').onclick=()=>{tsWeek=addD(wk,-7);timesheet()};$('#wn').onclick=()=>{tsWeek=addD(wk,7);timesheet()};
+  const E=await weekEntries(wk,r<2?S.me.id:null);const W=sumWeek(E);S.ts={wk,E,W};
+  if(!$('#ts'))return;
+  const ent=e=>`<tr><td data-l="Day">${dayL(etParts(new Date(e.clock_in)).slice(0,10))}</td><td data-l="In">${fmtT(e.clock_in)}</td><td data-l="Out">${e.clock_out?fmtT(e.clock_out):'<span class="pill">No clock-out</span>'}</td><td data-l="Break">${e.break_min?e.break_min+' min':''}</td><td data-l="Hours">${h2(entHrs(e))}</td><td>${r>=2?`<button class="ghost sm" data-te="${e.id}">Edit</button>`:''}</td></tr>`;
+  $('#ts').innerHTML=W.length?W.map(w=>`<div class="card" style="margin-bottom:10px"><div class="bar" style="margin:0 0 6px"><b>${esc(pname(w.u))}</b><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill n">${h2(w.reg)} regular</span>${w.ot?`<span class="pill">${h2(w.ot)} overtime</span>`:''}${w.miss?`<span class="pill">${w.miss} missing clock-out</span>`:''}</div></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>In</th><th>Out</th><th>Break</th><th>Hours</th><th></th></tr></thead><tbody>${w.es.map(ent).join('')}</tbody></table></div><div class="mut" style="font-size:13px;margin-top:6px">Total ${h2(w.t)} hours</div></div>`).join(''):'<div class="card mut">No hours this week.</div>';
+  document.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>entryForm(E.find(e=>e.id==b.dataset.te)));
+  if($('#csv'))$('#csv').onclick=()=>{
+    const L=[['Week starting',wk],[],['Name','Username','Regular hours','Overtime hours','Total hours','Missing clock-outs']];
+    W.forEach(w=>{const p=person(w.u)||{};L.push([p.full_name,p.username,h2(w.reg),h2(w.ot),h2(w.t),w.miss])});
+    L.push([],['Name','Date','Clock in','Clock out','Break minutes','Hours']);
+    W.forEach(w=>w.es.forEach(e=>L.push([pname(w.u),etParts(new Date(e.clock_in)).slice(0,10),fmtT(e.clock_in),e.clock_out?fmtT(e.clock_out):'MISSING',e.break_min,h2(entHrs(e))])));
+    download(`bando-hours-${wk}.csv`,L.map(r=>r.map(csvCell).join(',')).join('\n'));
+  };
+}
+function entryForm(e){
+  const toL=ts=>ts?etParts(new Date(ts)):'';
+  dlg(`<h2>${e?'Edit time for '+esc(pname(e.user_id)):'Add missed punch'}</h2>
+   ${e?'':`<label for="eu">Person</label><select id="eu" required>${ppl(null,'Choose…')}</select>`}
+   ${two(`<label for="ei">Clock in (Atlanta time)</label><input id="ei" type="datetime-local" required value="${toL(e?.clock_in)}">`,`<label for="eo">Clock out</label><input id="eo" type="datetime-local" value="${toL(e?.clock_out)}">`)}
+   <label for="eb">Unpaid break minutes</label><input id="eb" type="number" min="0" value="${e?.break_min||0}" style="max-width:140px">
+   <label for="er2">Reason (required, saved in the edit log)</label><input id="er2" required placeholder="Forgot to clock out, closed at 9:15">`,
+  async()=>{
+    const {error}=await sb.rpc('edit_time',{p_id:e?.id??null,p_user:e?e.user_id:$('#eu').value,p_in:etToISO($('#ei').value),p_out:$('#eo').value?etToISO($('#eo').value):null,p_break:+$('#eb').value||0,p_reason:$('#er2').value,p_delete:false});
+    if(error)return toast(error.message);toast('Saved and logged');timesheet();
+  },e?async()=>{const reason=$('#er2').value.trim();if(!reason){toast('Write a reason first');return}const {error}=await sb.rpc('edit_time',{p_id:e.id,p_user:e.user_id,p_in:e.clock_in,p_out:null,p_break:0,p_reason:reason,p_delete:true});toast(error?error.message:'Deleted and logged');timesheet()}:null);
+}
+async function editLog(){
+  const {data}=await sb.from('time_edits').select('*').order('at',{ascending:false}).limit(60);
+  const d=x=>x?`${fmtDT(x.clock_in)} to ${x.clock_out?fmtT(x.clock_out):'—'}${x.break_min?', '+x.break_min+' min break':''}`:'(none)';
+  dlg(`<h2>Time edit log</h2><div class="mut" style="font-size:13px">Every change to anyone's hours, newest first.</div><div class="list" style="margin-top:12px;max-height:60vh;overflow:auto">${(data||[]).length?data.map(x=>`<div class="row" style="display:block"><b>${esc(pname(x.user_id))}</b> <span class="mut" style="font-size:13px">edited by ${esc(pname(x.editor))}, ${fmtDT(x.at)}</span><div style="font-size:14px">Before: ${esc(d(x.before))}<br>After: ${esc(d(x.after))}</div><div class="mut" style="font-size:13px">Reason: ${esc(x.reason)}</div></div>`).join(''):'<div class="mut">No edits yet.</div>'}</div>`,()=>{});
+}
+
+// ---------- Schedule, time off, call-outs ----------
+let schWeek=null;
+async function schedule(){
+  const r=rank(S.me.role);const day=storeDay();const wk=schWeek||monday(day);const end=addD(wk,6);
+  shell('schedule',`<div class="bar"><div><h1>Schedule</h1><div class="mut">Open Wednesday to Sunday, 12 to 9. Tuesday is prep day.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="rto">Request time off</button>${r>=2?'<button class="ghost" id="cpw">Copy last week</button><button class="acc" id="ash">Add shift</button>':''}</div></div>
+   <div class="bar">${weekNav(dayL(wk)+' to '+dayL(end))}<div class="mut" style="font-size:13px" id="hrs"></div></div>
+   <div class="list" id="sg">Loading…</div>
+   <div class="grid" style="margin-top:20px;align-items:start"><div class="card"><h2>Time off</h2><div id="tof" class="list"></div></div>${r>=2?'<div class="card"><h2>Call-outs and attendance</h2><div class="mut" style="font-size:13px">Last 60 days. Policy: 4 hours\' notice, 48 hours for Saturday and Sunday.</div><div id="att" style="margin-top:8px"></div></div>':''}</div>`);
+  $('#wp').onclick=()=>{schWeek=addD(wk,-7);schedule()};$('#wn').onclick=()=>{schWeek=addD(wk,7);schedule()};
+  $('#rto').onclick=timeOffForm;
+  if($('#ash'))$('#ash').onclick=()=>shiftForm(null,wk<day&&end>=day?day:wk);
+  const [{data:sh},{data:to},co]=await Promise.all([
+    sb.from('shifts').select('*').gte('day',wk).lte('day',end).order('day').order('start_t'),
+    sb.from('time_off').select('*').gte('end_d',addD(day,-14)).order('start_d'),
+    r>=2?sb.from('callouts').select('*').gte('created_at',new Date(Date.now()-60*864e5).toISOString()).order('created_at',{ascending:false}):Promise.resolve({data:[]})]);
+  if(!$('#sg')||!isCur('schedule'))return;
+  S.shifts=sh||[];
+  const row=s=>`<div class="row" style="padding:8px 10px;${s.status==='open'?'border-color:var(--acc)':''}${s.user_id===S.me.id?';background:var(--okb)':''}"><div class="grow"><b>${tL(s.start_t)} to ${tL(s.end_t)}</b> · ${s.status==='open'?'<span class="pill">Open shift</span>':esc(pname(s.user_id))}${s.position?` <span class="mut">· ${esc(s.position)}</span>`:''}${s.notes?`<div class="mut" style="font-size:13px">${esc(s.notes)}</div>`:''}</div>
+    ${s.status==='open'&&s.day>=day?`<button class="sm acc" data-tk="${s.id}">Take it</button>`:''}
+    ${s.user_id===S.me.id&&s.day>=day?`<button class="ghost sm" data-co="${s.id}">Call out</button>`:''}
+    ${r>=2?`<button class="ghost sm" data-es="${s.id}">Edit</button>`:''}</div>`;
+  const offOn=d=>(to||[]).filter(t=>t.status==='approved'&&t.start_d<=d&&t.end_d>=d).map(t=>pname(t.user_id));
+  $('#sg').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(wk,i);const L=S.shifts.filter(s=>s.day===d);const off=offOn(d);
+    return `<div class="card" style="padding:12px 14px${d===day?';border-color:var(--ink)':''}"><div class="bar" style="margin:0 0 6px;align-items:center"><b>${dayL(d)}${d===day?' <span class="pill">Today</span>':''}${dow(d)===1?' <span class="mut" style="font-weight:400;font-size:13px">Closed</span>':dow(d)===2?' <span class="mut" style="font-weight:400;font-size:13px">Prep day</span>':''}</b>${r>=2?`<button class="ghost sm" data-add="${d}">Add shift</button>`:''}</div>
+     <div class="list">${L.map(row).join('')||'<div class="mut" style="font-size:14px">No shifts.</div>'}</div>${off.length?`<div class="mut" style="font-size:13px;margin-top:6px">Off: ${off.map(esc).join(', ')}</div>`:''}</div>`}).join('');
+  const hrs={};S.shifts.filter(s=>s.user_id).forEach(s=>hrs[s.user_id]=(hrs[s.user_id]||0)+shiftHrs(s));
+  $('#hrs').textContent=r>=2?Object.entries(hrs).map(([u,h])=>pname(u).split(' ')[0]+' '+Math.round(h*10)/10+'h').join(' · '):(hrs[S.me.id]?`You: ${Math.round(hrs[S.me.id]*10)/10} hours this week`:'');
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>shiftForm(null,b.dataset.add));
+  document.querySelectorAll('[data-es]').forEach(b=>b.onclick=()=>shiftForm(S.shifts.find(s=>s.id==b.dataset.es)));
+  document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await sb.rpc('take_shift',{p_shift:+b.dataset.tk});if(error){b.disabled=false;return toast(error.message)}toast('The shift is yours. Leadership was told.');schedule()});
+  document.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>callOutForm(S.shifts.find(s=>s.id==b.dataset.co)));
+  if($('#cpw'))$('#cpw').onclick=async()=>{
+    const b=$('#cpw');if(S.shifts.length&&!b.dataset.arm){b.dataset.arm=1;b.textContent='This week has shifts. Tap again to add last week\'s too';return}
+    const {data:prev}=await sb.from('shifts').select('*').gte('day',addD(wk,-7)).lte('day',addD(wk,-1));
+    if(!prev?.length)return toast('Last week has no shifts to copy.');
+    const {error}=await sb.from('shifts').insert(prev.map(s=>({day:addD(s.day,7),start_t:s.start_t,end_t:s.end_t,user_id:s.user_id,position:s.position,notes:s.notes,status:s.user_id?'scheduled':'open'})));
+    toast(error?error.message:`Copied ${prev.length} shifts`);schedule();
+  };
+  // time off
+  const T=(to||[]).filter(t=>t.end_d>=day||t.status==='pending');
+  $('#tof').innerHTML=T.length?T.map(t=>`<div class="row"><div class="grow"><b>${r>=2?esc(pname(t.user_id))+': ':''}${dayL(t.start_d)}${t.end_d!==t.start_d?' to '+dayL(t.end_d):''}</b>${t.reason?`<div class="mut" style="font-size:13px">${esc(t.reason)}</div>`:''}</div>
+    <span class="pill ${t.status==='approved'?'g':t.status==='pending'?'n':''}">${t.status==='pending'?'Waiting':t.status==='approved'?'Approved':'Denied'}</span>
+    ${r>=2&&t.status==='pending'?`<button class="sm" data-ta="${t.id}" data-s="approved">Approve</button><button class="ghost sm" data-ta="${t.id}" data-s="denied">Deny</button>`:''}
+    ${t.user_id===S.me.id&&t.status==='pending'?`<button class="ghost sm" data-tc="${t.id}">Cancel</button>`:''}</div>`).join(''):'<div class="mut">No time off coming up.</div>';
+  document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('time_off').update({status:b.dataset.s,decided_by:S.me.id}).eq('id',b.dataset.ta);toast(error?error.message:'Done. They will get a notification.');schedule()});
+  document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=async()=>{await sb.from('time_off').delete().eq('id',b.dataset.tc);schedule()});
+  // attendance
+  if($('#att')){
+    const C=co.data||[];const by={};C.forEach(c=>{if(!c.user_id)return;const o=by[c.user_id]??={n:0,late:0,ns:0};o.n++;if(c.late&&!c.no_show)o.late++;if(c.no_show)o.ns++});
+    $('#att').innerHTML=C.length?`<div class="scroll"><table><thead><tr><th>Person</th><th>Call-outs</th><th>Late notice</th><th>No-shows</th></tr></thead><tbody>${Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([u,o])=>`<tr><td>${esc(pname(u))}</td><td>${o.n}</td><td>${o.late||''}</td><td style="${o.ns?'color:var(--acc);font-weight:600':''}">${o.ns||''}</td></tr>`).join('')}</tbody></table></div>
+      <h3 style="margin-top:14px">Recent</h3><div class="list">${C.slice(0,8).map(c=>`<div style="font-size:14px"><b>${esc(pname(c.user_id))}</b> · ${c.shift_day?dayL(c.shift_day)+' '+tL(c.shift_start):''} · ${c.no_show?'<span class="pill">No-show</span>':c.late?'<span class="pill">Late notice ('+c.hours_notice+'h)</span>':'<span class="pill n">'+c.hours_notice+'h notice</span>'} ${c.status==='covered'?'<span class="pill g">Covered by '+esc(pname(c.covered_by))+'</span>':c.status==='open'?'<span class="pill">Not covered</span>':''}${c.reason?`<div class="mut" style="font-size:13px">${esc(c.reason)}</div>`:''}</div>`).join('')}</div>`:'<div class="mut">No call-outs in the last 60 days.</div>';
+  }
+}
+function shiftForm(s,day){
+  const past=s&&s.day<=storeDay()&&s.user_id;
+  dlg(`<h2>${s?'Edit shift':'Add shift'}</h2>
+   <label for="sd">Day</label><input id="sd" type="date" required value="${esc(s?.day||day)}">
+   ${two(`<label for="ss">Start</label><input id="ss" type="time" required value="${esc((s?.start_t||'12:00').slice(0,5))}">`,`<label for="se">End</label><input id="se" type="time" required value="${esc((s?.end_t||'21:00').slice(0,5))}">`)}
+   <label for="su">Who</label><select id="su">${ppl(s?.user_id,'Open shift (anyone can take it)')}</select>
+   <label for="sp">Position</label><input id="sp" value="${esc(s?.position)}" placeholder="Fryer, expo, register, team leader…" list="poss"><datalist id="poss">${['Fryer','Expo','Register','Prep','Team leader','Opening','Closing'].map(x=>`<option>${x}</option>`).join('')}</datalist>
+   <label for="sn">Notes</label><input id="sn" value="${esc(s?.notes)}">
+   ${past?`<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="sns" style="width:auto"> ${esc(pname(s.user_id))} did not call and did not show (log a no-show)</label>`:''}`,
+  async()=>{
+    const u=$('#su').value||null;
+    const row={day:$('#sd').value,start_t:$('#ss').value,end_t:$('#se').value,user_id:u,status:u?'scheduled':'open',position:$('#sp').value.trim(),notes:$('#sn').value.trim()};
+    if($('#sns')?.checked){
+      const {error}=await sb.from('callouts').insert({shift_id:s.id,user_id:s.user_id,no_show:true,late:true,hours_notice:0,status:'uncovered',reason:'No call, no show',shift_day:s.day,shift_start:s.start_t,shift_end:s.end_t});
+      if(error)return toast(error.message);
+      if(row.user_id===s.user_id){row.user_id=null;row.status='open'}
+    }
+    const {error}=s?await sb.from('shifts').update(row).eq('id',s.id):await sb.from('shifts').insert(row);
+    if(error)return toast(error.message);schedule();
+  },s?async()=>{await sb.from('shifts').delete().eq('id',s.id);schedule()}:null);
+}
+function callOutForm(s){
+  const wkend=[0,6].includes(dow(s.day));
+  dlg(`<h2>Call out of your shift</h2><p>${dayL(s.day)}, ${tL(s.start_t)} to ${tL(s.end_t)}</p>
+   <div class="card" style="background:var(--acc2);border:0;font-size:14px">The attendance policy needs at least ${wkend?'48 hours\' notice for weekend shifts':'4 hours\' notice'}. Less notice counts as a late call-out. Your shift will be posted as open, and leadership and the backup list are notified right away.</div>
+   <label for="cr">Reason</label><textarea id="cr" required style="min-height:80px"></textarea>`,
+  async()=>{const {data,error}=await sb.rpc('call_out',{p_shift:s.id,p_reason:$('#cr').value.trim()});if(error)return toast(error.message);toast(data.late?'Call-out sent. It was late notice under the policy.':'Call-out sent. Leadership was notified.');schedule()});
+}
+function timeOffForm(){
+  dlg(`<h2>Request time off</h2>${two(`<label for="tfs">First day off</label><input id="tfs" type="date" required>`,`<label for="tfe">Last day off</label><input id="tfe" type="date" required>`)}<label for="tfr">Reason (optional)</label><input id="tfr">`,
+  async()=>{const s=$('#tfs').value,e=$('#tfe').value;if(e<s)return toast('The last day must be on or after the first day');const {error}=await sb.from('time_off').insert({start_d:s,end_d:e,reason:$('#tfr').value.trim()});if(error)return toast(error.message);toast('Request sent to leadership');schedule()});
+}
+
+// ---------- Checklists ----------
+async function lists(arg){
+  if(arg)return runList(+arg);
+  const r=rank(S.me.role);const day=storeDay();
+  shell('lists',`<div class="bar"><div><h1>Checklists</h1><div class="mut">${dayL(day)}</div></div>${r>=2?'<button class="acc" id="nl">New checklist</button>':''}</div>
+   <div class="grid" id="cl">Loading…</div>
+   <div class="card" style="margin-top:14px;max-width:560px"><h2>Report a problem</h2><div class="mut" style="font-size:14px">Broken equipment, low stock, a safety issue. It goes in tonight's report.</div><form id="pf"><textarea id="pb" required style="min-height:70px;margin-top:8px"></textarea><button style="margin-top:8px">Send</button></form></div>
+   ${r>=2?'<h2 style="margin-top:28px">Last 7 days</h2><div class="scroll" id="hist"></div>':''}`);
+  if($('#nl'))$('#nl').onclick=()=>listForm();
+  $('#pf').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('daily_notes').insert({body:$('#pb').value.trim()});if(error)return toast(error.message);$('#pb').value='';toast('Sent to leadership')};
+  const [{data:T},{data:R}]=await Promise.all([sb.from('checklist_templates').select('*').eq('active',true).order('sort'),sb.from('checklist_runs').select('*').gte('day',addD(day,-6))]);
+  if(!$('#cl')||!isCur('lists'))return;
+  S.tpl=T||[];
+  const prog=(t,d)=>{const run=(R||[]).find(x=>x.template_id===t.id&&x.day===d);const n=run?run.items.filter(i=>i.done).length:0;return{n,m:t.items.length,run}};
+  $('#cl').innerHTML=S.tpl.map(t=>{const p=prog(t,day);return `<div class="card"><div class="bar" style="margin:0"><span class="pill n">${esc(t.kind)}</span>${p.run?.completed_at?'<span class="pill g">Done</span>':''}</div><h3 style="margin-top:8px">${esc(t.name)}</h3><div class="mut" style="font-size:14px">${p.n} of ${p.m} done${p.run?.completed_by?' · finished by '+esc(pname(p.run.completed_by)):''}</div>
+    <div style="height:6px;background:var(--line);border-radius:4px;margin:10px 0"><div style="height:6px;border-radius:4px;background:var(--ok);width:${p.m?Math.round(p.n/p.m*100):0}%"></div></div>
+    <div style="display:flex;gap:8px"><a href="#lists-${t.id}" class="pill" style="text-decoration:none;padding:8px 14px;font-size:14px">${p.n?'Continue':'Start'}</a>${r>=2?`<button class="ghost sm" data-el="${t.id}">Edit</button>`:''}</div></div>`}).join('')||'<div class="card mut">No checklists yet.</div>';
+  document.querySelectorAll('[data-el]').forEach(b=>b.onclick=()=>listForm(S.tpl.find(t=>t.id==b.dataset.el)));
+  if($('#hist')){const days=[6,5,4,3,2,1,0].map(i=>addD(day,-i));
+    $('#hist').innerHTML=`<table><thead><tr><th>Checklist</th>${days.map(d=>`<th>${dayL(d).split(',')[0]}</th>`).join('')}</tr></thead><tbody>${S.tpl.map(t=>`<tr><td>${esc(t.name)}</td>${days.map(d=>{const p=prog(t,d);return `<td>${p.run?.completed_at?'<span class="pill g">Done</span>':p.n?`${p.n}/${p.m}`:'<span class="mut">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
+}
+async function runList(id){
+  const day=storeDay();
+  const [{data:t},{data:run}]=await Promise.all([sb.from('checklist_templates').select('*').eq('id',id).single(),sb.from('checklist_runs').select('*').eq('template_id',id).eq('day',day).maybeSingle()]);
+  if(!t)return lists();
+  let items=t.items.map(x=>(run?.items||[]).find(i=>i.t===x)||{t:x,done:false});
+  const draw=()=>{
+    const n=items.filter(i=>i.done).length;
+    shell('lists',`<div class="bar"><a href="#lists" class="mut">‹ Checklists</a><span class="mut">${n} of ${items.length} done</span></div>
+     <h1>${esc(t.name)}</h1><div class="mut" style="margin-bottom:14px">${dayL(day)}</div>
+     <div class="list">${items.map((i,k)=>`<div class="row"><button class="chk ${i.done?'on':''}" data-k="${k}" aria-label="${i.done?'Uncheck':'Check'} ${esc(i.t)}"></button><div class="grow"><div style="${i.done?'color:var(--mut)':''}">${esc(i.t)}</div>${i.done?`<div class="mut" style="font-size:12px">${esc(pname(i.by))}, ${fmtT(i.at)}</div>`:''}</div></div>`).join('')}</div>
+     ${n===items.length?'<div class="card" style="margin-top:14px;background:var(--okb);border:0"><b>All done.</b> Thank you.</div>':''}`);
+    document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{
+      const i=items[+b.dataset.k];i.done=!i.done;i.by=S.me.id;i.at=new Date().toISOString();draw();
+      const all=items.every(x=>x.done);
+      const {error}=await sb.from('checklist_runs').upsert({template_id:id,day,items,completed_at:all?new Date().toISOString():null,completed_by:all?S.me.id:null},{onConflict:'template_id,day'});
+      if(error)toast(error.message);
+    });
+  };
+  draw();
+}
+function listForm(t){
+  dlg(`<h2>${t?'Edit checklist':'New checklist'}</h2><label for="ln">Name</label><input id="ln" required value="${esc(t?.name)}">
+   <label for="lk">Type</label><select id="lk">${['daily','opening','closing','prep','weekly','other'].map(k=>`<option ${t?.kind===k?'selected':''}>${k}</option>`).join('')}</select>
+   <label for="li">Items, one per line</label><textarea id="li" required style="min-height:220px">${esc((t?.items||[]).join('\n'))}</textarea>`,
+  async()=>{const row={name:$('#ln').value.trim(),kind:$('#lk').value,items:$('#li').value.split('\n').map(x=>x.trim()).filter(Boolean)};
+    const {error}=t?await sb.from('checklist_templates').update(row).eq('id',t.id):await sb.from('checklist_templates').insert(row);if(error)return toast(error.message);lists()},
+  t?async()=>{await sb.from('checklist_templates').update({active:false}).eq('id',t.id);lists()}:null);
+}
+
+// ---------- Sales ----------
+const CH=[['square','Square','#c8452c'],['wix','Wix','#2f6f8f'],['ubereats','Uber Eats','#3d8a4f'],['other','Other','#9a8f80']];
+let salesDays=14;
+async function sales(){
+  if(rank(S.me.role)<2)return today();
+  const day=storeDay();const from=addD(day,-(salesDays-1));
+  shell('sales',`<div class="bar"><div><h1>Sales</h1><div class="mut">Square, Wix and Uber Eats by day.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sup">Upload CSV</button><button class="acc" id="sen">Enter a day</button></div></div>
+   <div class="tabs">${[7,14,30,90].map(n=>`<button data-sd="${n}" class="${salesDays===n?'on':''}">${n} days</button>`).join('')}</div>
+   <div class="grid" id="sst" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+   <div class="card" style="margin-top:14px"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:10px">${CH.map(c=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c[2]};margin-right:5px"></span>${c[1]}</span>`).join('')}</div><div id="sch" style="display:flex;align-items:flex-end;gap:3px;height:180px"></div></div>
+   <div class="scroll" style="margin-top:14px"><table class="stack" id="stb"></table></div>
+   <p class="mut" style="font-size:13px;margin-top:14px">Square and Wix can fill in automatically once you approve their API keys. Uber Eats only offers its data to approved partners, so upload its CSV report or type the day's total.</p>`);
+  document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{salesDays=+b.dataset.sd;sales()});
+  $('#sen').onclick=()=>salesForm(day);$('#sup').onclick=salesUpload;
+  const {data}=await sb.from('sales_daily').select('*').gte('day',from).lte('day',day);
+  if(!$('#sst')||!isCur('sales'))return;
+  S.sales=data||[];
+  const days=[];for(let d=from;d<=day;d=addD(d,1))days.push(d);
+  const byDay=d=>{const o={total:0,orders:0};CH.forEach(c=>{const x=S.sales.find(s=>s.day===d&&s.channel===c[0]);o[c[0]]=x?+x.gross:0;o.total+=o[c[0]];o.orders+=x?.orders||0});return o};
+  const tot={total:0,orders:0};CH.forEach(c=>tot[c[0]]=0);days.forEach(d=>{const o=byDay(d);for(const k in tot)tot[k]+=o[k]});
+  const openDays=days.filter(d=>byDay(d).total>0).length;
+  $('#sst').innerHTML=[['Total',money(tot.total)],...CH.map(c=>[c[1],money(tot[c[0]])]),['Average per open day',money(openDays?tot.total/openDays:0)]].map(s=>`<div class="card"><div class="mut" style="font-size:14px">${s[0]}</div><div class="stat" style="font-size:24px;margin-top:6px">${s[1]}</div></div>`).join('');
+  const max=Math.max(1,...days.map(d=>byDay(d).total));
+  $('#sch').innerHTML=days.map(d=>{const o=byDay(d);return `<div title="${dayL(d)}: ${money(o.total)}" style="flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:4px">${CH.map(c=>o[c[0]]?`<div style="height:${o[c[0]]/max*100}%;background:${c[2]};border-top:1px solid var(--pan)"></div>`:'').join('')}</div>`}).join('');
+  $('#stb').innerHTML=`<thead><tr><th>Day</th>${CH.map(c=>`<th>${c[1]}</th>`).join('')}<th>Total</th><th>Orders</th><th></th></tr></thead><tbody>${days.slice().reverse().map(d=>{const o=byDay(d);return `<tr><td data-l="Day">${dayL(d)}</td>${CH.map(c=>`<td data-l="${c[1]}">${o[c[0]]?money(o[c[0]]):''}</td>`).join('')}<td data-l="Total"><b>${o.total?money(o.total):''}</b></td><td data-l="Orders">${o.orders||''}</td><td><button class="ghost sm" data-sday="${d}">${o.total?'Edit':'Enter'}</button></td></tr>`}).join('')}</tbody>`;
+  document.querySelectorAll('[data-sday]').forEach(b=>b.onclick=()=>salesForm(b.dataset.sday));
+}
+function salesForm(d){
+  const ex=c=>(S.sales||[]).find(s=>s.day===d&&s.channel===c)||{};
+  dlg(`<h2>Sales for a day</h2><label for="sdd">Day</label><input id="sdd" type="date" required value="${d}">
+   ${CH.map(c=>two(`<label for="g_${c[0]}">${c[1]} sales ($)</label><input id="g_${c[0]}" type="number" step="0.01" min="0" value="${ex(c[0]).gross??''}">`,`<label for="o_${c[0]}">${c[1]} orders</label><input id="o_${c[0]}" type="number" min="0" value="${ex(c[0]).orders??''}">`)).join('')}`,
+  async()=>{const day=$('#sdd').value;const rows=CH.filter(c=>$('#g_'+c[0]).value!=='').map(c=>({day,channel:c[0],gross:+$('#g_'+c[0]).value,orders:+$('#o_'+c[0]).value||0,source:'manual',updated_by:S.me.id,updated_at:new Date().toISOString()}));
+    if(!rows.length)return toast('Enter at least one amount');const {error}=await sb.from('sales_daily').upsert(rows);if(error)return toast(error.message);sales()});
+}
+function parseCSV(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);R.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);R.push(row)}return R.filter(r=>r.some(x=>x.trim()))}
+function salesUpload(){
+  dlg(`<h2>Upload a sales CSV</h2><p class="mut" style="font-size:14px">Works with a daily summary or an order-by-order export. The file needs a date column and a sales column (gross, sales, total or amount). Orders on the same day are added up.</p>
+   <label for="uch">Which channel is this file from?</label><select id="uch">${CH.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}<option value="col">The file has a channel column</option></select>
+   <label for="uf">CSV file</label><input id="uf" type="file" accept=".csv,text/csv" required><div id="upv" class="mut" style="font-size:13px;margin-top:8px"></div>`,
+  async()=>{
+    const f=$('#uf').files[0];if(!f)return toast('Choose a file');
+    const R=parseCSV(await f.text());if(R.length<2)return toast('The file looks empty');
+    const H=R[0].map(h=>h.trim().toLowerCase());
+    const fi=re=>H.findIndex(h=>re.test(h));
+    const di=fi(/date|day/),gi=[/^gross/,/gross sales/,/^sales$/,/net sales/,/^total/,/amount|subtotal|sales/].map(fi).find(i=>i>=0),oi=fi(/^orders?$|order count|# of orders|transactions/),ci=fi(/channel|source|platform/);
+    if(di<0||gi===undefined)return toast('Could not find a date and a sales column');
+    const agg={};
+    for(const r of R.slice(1)){const dt=new Date(r[di]);if(isNaN(dt))continue;const d=dt.toISOString().slice(0,10);
+      let ch=$('#uch').value;if(ch==='col'){const v=(r[ci]||'').toLowerCase();ch=/uber/.test(v)?'ubereats':/wix/.test(v)?'wix':/square/.test(v)?'square':'other'}
+      const k=d+'|'+ch;const o=agg[k]??={day:d,channel:ch,gross:0,orders:0};o.gross+=parseFloat(String(r[gi]).replace(/[$,]/g,''))||0;o.orders+=oi>=0?(parseInt(r[oi])||0):1}
+    const rows=Object.values(agg).map(o=>({...o,gross:Math.round(o.gross*100)/100,source:'csv',updated_by:S.me.id,updated_at:new Date().toISOString()}));
+    if(!rows.length)return toast('No rows with dates were found');
+    const {error}=await sb.from('sales_daily').upsert(rows);if(error)return toast(error.message);toast(`Loaded ${rows.length} days`);sales();
+  });
+}
+
+// ---------- Ordering ----------
+const VENDORS=['Restaurant Depot',"Sam's Club",'Other'];
+let ordTab='count',ordVendor='Restaurant Depot';
+async function order(){
+  const r=rank(S.me.role);if(r<2)ordTab='count';
+  shell('order',`<div class="bar"><div><h1>Ordering</h1><div class="mut">Count stock, then build the order for Berto or the Sam's Club run.</div></div>${r>=2?'<button class="ghost" id="nii">Add item</button>':''}</div>
+   ${r>=2?`<div class="tabs">${[['count','Count'],['make','Make an order'],['orders','Orders'],['items','Items and pars']].map(t=>`<button data-ot="${t[0]}" class="${ordTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`:''}
+   <div id="ob">Loading…</div>`);
+  document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{ordTab=b.dataset.ot;order()});
+  if($('#nii'))$('#nii').onclick=()=>itemForm();
+  const [{data:I},{data:C},O]=await Promise.all([sb.from('inventory_items').select('*').eq('active',true).order('vendor').order('sort').order('name'),sb.from('inventory_counts').select('*').gte('day',addD(storeDay(),-30)).order('created_at',{ascending:false}),ordTab==='orders'?sb.from('orders').select('*').order('created_at',{ascending:false}).limit(40):Promise.resolve({data:[]})]);
+  if(!$('#ob')||!isCur('order'))return;
+  S.items=I||[];const last=id=>(C||[]).find(c=>c.item_id===id);
+  const vend=v=>S.items.filter(i=>v==='Other'?!VENDORS.slice(0,2).includes(i.vendor):i.vendor===v);
+  const vtabs=`<div class="tabs">${VENDORS.map(v=>`<button data-ov="${esc(v)}" class="${ordVendor===v?'on':''}">${esc(v)}</button>`).join('')}</div>`;
+  const empty='<div class="card mut">No items yet. Leadership adds items and par levels under Items and pars.</div>';
+  if(ordTab==='count'){
+    $('#ob').innerHTML=S.items.length?VENDORS.map(v=>vend(v)).map((L,k)=>L.length?`<h2 style="margin-top:18px">${esc(VENDORS[k])}</h2><div class="list">${L.map(i=>{const l=last(i.id);return `<div class="row"><div class="grow"><b>${esc(i.name)}</b><div class="mut" style="font-size:13px">${i.unit?esc(i.unit)+' · ':''}par ${i.par}${l?` · last count ${l.qty} on ${dayL(l.day)}`:''}</div></div><input type="number" min="0" step="any" data-ci="${i.id}" style="width:90px" aria-label="Count for ${esc(i.name)}" placeholder="Count"></div>`}).join('')}</div>`:'').join('')+'<button class="acc" id="svc" style="margin-top:14px">Save counts</button>':empty;
+    if($('#svc'))$('#svc').onclick=async()=>{const rows=[...document.querySelectorAll('[data-ci]')].filter(x=>x.value!=='').map(x=>({item_id:+x.dataset.ci,qty:+x.value}));if(!rows.length)return toast('Enter at least one count');const {error}=await sb.from('inventory_counts').insert(rows);toast(error?error.message:`Saved ${rows.length} counts`);if(!error)order()};
+  } else if(ordTab==='make'){
+    const L=vend(ordVendor);
+    $('#ob').innerHTML=vtabs+(L.length?`<div class="mut" style="font-size:14px;margin-bottom:8px">Suggested amount = par minus the last count. Change anything before saving.</div><div class="list">${L.map(i=>{const l=last(i.id);const sug=l?Math.max(0,Math.ceil(i.par-l.qty)):'';return `<div class="row"><div class="grow"><b>${esc(i.name)}</b><div class="mut" style="font-size:13px">par ${i.par}${l?`, have ${l.qty}`:', not counted yet'}</div></div><input type="number" min="0" step="any" data-oq="${i.id}" value="${sug}" style="width:90px" aria-label="Order amount for ${esc(i.name)}"><span class="mut" style="font-size:13px;min-width:50px">${esc(i.unit)}</span></div>`}).join('')}</div><label for="onote">Notes for this order</label><input id="onote"><button class="acc" id="sord" style="margin-top:12px">Save order</button>`:empty);
+    document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{ordVendor=b.dataset.ov;order()});
+    if($('#sord'))$('#sord').onclick=async()=>{const items=[...document.querySelectorAll('[data-oq]')].filter(x=>+x.value>0).map(x=>{const i=S.items.find(y=>y.id==x.dataset.oq);return{name:i.name,unit:i.unit,qty:+x.value}});if(!items.length)return toast('Nothing to order');const {error}=await sb.from('orders').insert({vendor:ordVendor,items,notes:$('#onote').value.trim()});if(error)return toast(error.message);toast('Order saved. Approve and send it from Orders.');ordTab='orders';order()};
+  } else if(ordTab==='orders'){
+    const Os=O.data||[];S.orders=Os;
+    const nextS={draft:['approved','Approve'],approved:['sent','Mark sent'],sent:['received','Mark received']};
+    $('#ob').innerHTML=Os.length?`<div class="list">${Os.map(o=>`<div class="row" style="align-items:flex-start"><div class="grow"><b>${esc(o.vendor)}</b> <span class="pill ${o.status==='received'?'g':o.status==='draft'?'n':''}">${o.status}</span><div class="mut" style="font-size:13px">${fmtDT(o.created_at)} · ${o.items.length} items · by ${esc(pname(o.created_by))}</div><div style="font-size:14px;margin-top:4px">${o.items.map(i=>`${i.qty} ${esc(i.unit)} ${esc(i.name)}`).join(' · ')}</div>${o.notes?`<div class="mut" style="font-size:13px">${esc(o.notes)}</div>`:''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost sm" data-cp="${o.id}">Copy text</button>${nextS[o.status]?`<button class="sm" data-ns="${o.id}" data-to="${nextS[o.status][0]}">${nextS[o.status][1]}</button>`:''}${o.status==='draft'?`<button class="ghost sm" data-od="${o.id}">Delete</button>`:''}</div></div>`).join('')}</div>`:'<div class="card mut">No orders yet.</div>';
+    document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const o=Os.find(x=>x.id==b.dataset.cp);copyText(`${o.vendor} order for The Bando, ${dayL(storeDay())}:\n${o.items.map(i=>`- ${i.qty} ${i.unit} ${i.name}`.replace(/  +/g,' ')).join('\n')}${o.notes?'\nNotes: '+o.notes:''}`)});
+    document.querySelectorAll('[data-ns]').forEach(b=>b.onclick=async()=>{const up={status:b.dataset.to};if(b.dataset.to==='approved')up.approved_by=S.me.id;if(b.dataset.to==='sent')up.sent_at=new Date().toISOString();const {error}=await sb.from('orders').update(up).eq('id',b.dataset.ns);if(error)toast(error.message);order()});
+    document.querySelectorAll('[data-od]').forEach(b=>b.onclick=async()=>{await sb.from('orders').delete().eq('id',b.dataset.od);order()});
+  } else {
+    $('#ob').innerHTML=S.items.length?`<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Vendor</th><th>Unit</th><th>Par</th><th>Category</th><th></th></tr></thead><tbody>${S.items.map(i=>`<tr><td data-l="Item"><b>${esc(i.name)}</b></td><td data-l="Vendor">${esc(i.vendor)}</td><td data-l="Unit">${esc(i.unit)}</td><td data-l="Par">${i.par}</td><td data-l="Category">${esc(i.category)}</td><td><button class="ghost sm" data-ie="${i.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card mut">No items yet. Use Add item.</div>';
+    document.querySelectorAll('[data-ie]').forEach(b=>b.onclick=()=>itemForm(S.items.find(i=>i.id==b.dataset.ie)));
+  }
+}
+function itemForm(i){
+  dlg(`<h2>${i?'Edit item':'Add item'}</h2><label for="in">Item</label><input id="in" required value="${esc(i?.name)}">
+   ${two(`<label for="iv">Vendor</label><input id="iv" list="vl" required value="${esc(i?.vendor||ordVendor)}"><datalist id="vl">${VENDORS.slice(0,2).map(v=>`<option>${esc(v)}</option>`).join('')}</datalist>`,`<label for="iu">Unit</label><input id="iu" value="${esc(i?.unit)}" placeholder="case, bag, box">`)}
+   ${two(`<label for="ip">Par (how many to have on hand)</label><input id="ip" type="number" min="0" step="any" value="${i?.par??''}">`,`<label for="ic">Category</label><input id="ic" value="${esc(i?.category)}" placeholder="Frozen, dry, paper">`)}`,
+  async()=>{const row={name:$('#in').value.trim(),vendor:$('#iv').value.trim(),unit:$('#iu').value.trim(),par:+$('#ip').value||0,category:$('#ic').value.trim()};const {error}=i?await sb.from('inventory_items').update(row).eq('id',i.id):await sb.from('inventory_items').insert(row);if(error)return toast(error.message);order()},
+  i?async()=>{await sb.from('inventory_items').update({active:false}).eq('id',i.id);order()}:null);
+}
+
+// ---------- Vendor bills ----------
+let billTab='unpaid';
+async function bills(){
+  if(rank(S.me.role)<2)return today();
+  const day=storeDay();
+  shell('bills',`<div class="bar"><div><h1>Vendor bills</h1><div class="mut">What we owe, when it is due, and what was paid.</div></div><button class="acc" id="nb">Add bill</button></div>
+   <div class="grid" id="bst" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+   <div class="tabs" style="margin-top:14px">${[['unpaid','Unpaid'],['paid','Paid']].map(t=>`<button data-bt="${t[0]}" class="${billTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><div class="list" id="bl">Loading…</div>`);
+  $('#nb').onclick=()=>billForm();document.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{billTab=b.dataset.bt;bills()});
+  const {data}=await sb.from('bills').select('*').order('due',{nullsFirst:false}).limit(300);
+  if(!$('#bl')||!isCur('bills'))return;
+  const B=data||[];S.bills=B;const U=B.filter(b=>b.status==='unpaid');
+  const sum=L=>L.reduce((s,b)=>s+ +b.amount,0);
+  $('#bst').innerHTML=[['Unpaid',sum(U)],['Overdue',sum(U.filter(b=>b.due&&b.due<day))],['Due in 7 days',sum(U.filter(b=>b.due&&b.due>=day&&b.due<=addD(day,7)))]].map((s,k)=>`<div class="card"><div class="mut" style="font-size:14px">${s[0]}</div><div class="stat" style="font-size:24px;margin-top:6px;${k===1&&s[1]?'color:var(--acc)':''}">${money(s[1])}</div></div>`).join('');
+  const L=billTab==='paid'?B.filter(b=>b.status==='paid').sort((a,b)=>(b.paid_on||'').localeCompare(a.paid_on||'')):U;
+  $('#bl').innerHTML=L.length?L.map(b=>{const over=b.status==='unpaid'&&b.due&&b.due<day;return `<div class="row"><div class="grow"><b>${esc(b.vendor)}</b> · ${money(b.amount)}<div class="mut" style="font-size:13px">${b.status==='paid'?`Paid ${b.paid_on?dayL(b.paid_on):''}${b.paid_how?' by '+esc(b.paid_how):''}`:b.due?`<span style="${over?'color:var(--acc);font-weight:600':''}">${over?'Overdue, was due ':'Due '}${dayL(b.due)}</span>`:'No due date'}${b.invoice_no?' · #'+esc(b.invoice_no):''}${b.notes?' · '+esc(b.notes):''}</div></div>${b.status==='unpaid'?`<button class="sm" data-bp="${b.id}">Mark paid</button>`:''}<button class="ghost sm" data-be="${b.id}">Edit</button></div>`}).join(''):'<div class="card mut">Nothing here.</div>';
+  document.querySelectorAll('[data-be]').forEach(x=>x.onclick=()=>billForm(B.find(b=>b.id==x.dataset.be)));
+  document.querySelectorAll('[data-bp]').forEach(x=>x.onclick=()=>{const b=B.find(y=>y.id==x.dataset.bp);dlg(`<h2>Mark paid</h2><p>${esc(b.vendor)}, ${money(b.amount)}</p>${two(`<label for="pd">Paid on</label><input id="pd" type="date" required value="${day}">`,`<label for="ph">How</label><input id="ph" placeholder="Card, check, ACH">`)}`,async()=>{const {error}=await sb.from('bills').update({status:'paid',paid_on:$('#pd').value,paid_how:$('#ph').value.trim()}).eq('id',b.id);if(error)return toast(error.message);bills()})});
+}
+function billForm(b){
+  dlg(`<h2>${b?'Edit bill':'Add bill'}</h2><label for="bv">Vendor</label><input id="bv" required value="${esc(b?.vendor)}" list="bvl"><datalist id="bvl">${[...new Set((S.bills||[]).map(x=>x.vendor))].map(v=>`<option>${esc(v)}</option>`).join('')}</datalist>
+   ${two(`<label for="ba">Amount ($)</label><input id="ba" type="number" step="0.01" min="0" required value="${b?.amount??''}">`,`<label for="bd">Due date</label><input id="bd" type="date" value="${esc(b?.due)}">`)}
+   <label for="bi">Invoice number</label><input id="bi" value="${esc(b?.invoice_no)}"><label for="bn">Notes</label><input id="bn" value="${esc(b?.notes)}">
+   ${b?.status==='paid'?'<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:10px"><input type="checkbox" id="bu" style="width:auto"> Mark as unpaid again</label>':''}`,
+  async()=>{const row={vendor:$('#bv').value.trim(),amount:+$('#ba').value,due:$('#bd').value||null,invoice_no:$('#bi').value.trim(),notes:$('#bn').value.trim()};if($('#bu')?.checked){row.status='unpaid';row.paid_on=null}
+    const {error}=b?await sb.from('bills').update(row).eq('id',b.id):await sb.from('bills').insert(row);if(error)return toast(error.message);bills()},
+  b?async()=>{await sb.from('bills').delete().eq('id',b.id);bills()}:null);
+}
+
+// ---------- Nightly report ----------
+let repDay=null;
+async function report(){
+  if(rank(S.me.role)<2)return today();
+  const day=repDay||storeDay();const prev=addD(day,-7);const s0=etToISO(day+'T00:00'),s1=etToISO(addD(day,1)+'T00:00');
+  shell('report',`<div class="bar"><div><h1>Nightly report</h1><div class="mut">Everything Terry needs to know about the day, in one place. Sent as a notification at 9:30 PM.</div></div><div style="display:flex;gap:8px;align-items:center"><input type="date" id="rd" value="${day}" style="width:auto" aria-label="Report day"><button class="acc" id="rcp">Copy as text</button></div></div><div id="rp">Loading…</div>`);
+  $('#rd').onchange=e=>{repDay=e.target.value;report()};
+  const [sa,sp,te,shT,shN,co1,co2,T,R,N,B,tk,rates]=await Promise.all([
+    sb.from('sales_daily').select('*').eq('day',day),sb.from('sales_daily').select('*').eq('day',prev),
+    sb.from('time_entries').select('*').gte('clock_in',s0).lt('clock_in',s1),
+    sb.from('shifts').select('*').eq('day',day),sb.from('shifts').select('*').eq('day',addD(day,1)),
+    sb.from('callouts').select('*').eq('shift_day',day),sb.from('callouts').select('*').gte('created_at',s0).lt('created_at',s1),
+    sb.from('checklist_templates').select('*').eq('active',true).order('sort'),sb.from('checklist_runs').select('*').eq('day',day),
+    sb.from('daily_notes').select('*').eq('day',day).order('created_at'),
+    sb.from('bills').select('*').eq('status','unpaid').lte('due',addD(day,7)).order('due'),
+    sb.from('tasks').select('*').neq('status','done').lt('due',day),
+    sb.from('pay_rates').select('*')]);
+  if(!$('#rp')||!isCur('report'))return;
+  const tot=L=>(L||[]).reduce((s,x)=>s+ +x.gross,0);
+  const sT=tot(sa.data),pT=tot(sp.data);
+  const E=te.data||[];const hrs=E.reduce((s,e)=>s+entHrs(e),0);
+  const rate=u=>(rates.data||[]).find(x=>x.user_id===u)?.rate;
+  const cost=E.reduce((s,e)=>s+(rate(e.user_id)?entHrs(e)*rate(e.user_id):0),0);const allRates=E.every(e=>rate(e.user_id));
+  const CO=[...new Map([...(co1.data||[]),...(co2.data||[])].map(c=>[c.id,c])).values()];
+  const missOut=E.filter(e=>!e.clock_out);
+  const scheduled=(shT.data||[]).filter(s=>s.user_id);const noPunch=scheduled.filter(s=>!E.some(e=>e.user_id===s.user_id));
+  const openTomorrow=(shN.data||[]).filter(s=>s.status==='open');
+  const run=t=>(R.data||[]).find(x=>x.template_id===t.id);
+  const lines=[];const sec=(title,html,txt)=>{lines.push(title.toUpperCase(),...txt,'');return `<h2>${title}</h2>${html}`};
+  const pct=pT?Math.round((sT-pT)/pT*100):null;
+  const html=
+   sec('Sales',`<p><b style="font-size:22px">${money(sT)}</b>${pT?` <span class="mut">vs ${money(pT)} last ${dayL(prev).split(',')[0]} (${pct>=0?'+':''}${pct}%)</span>`:''}</p><ul>${CH.map(c=>{const x=(sa.data||[]).find(s=>s.channel===c[0]);return x?`<li>${c[1]}: ${money(x.gross)}${x.orders?`, ${x.orders} orders`:''}</li>`:''}).join('')||'<li class="mut">No sales entered for this day yet.</li>'}</ul>`,
+     [`Total ${money(sT)}${pT?` (last week ${money(pT)}, ${pct>=0?'+':''}${pct}%)`:''}`,...CH.map(c=>{const x=(sa.data||[]).find(s=>s.channel===c[0]);return x?`${c[1]}: ${money(x.gross)}`:null}).filter(Boolean)])+
+   sec('Labor',`<p>${h2(hrs)} hours worked by ${new Set(E.map(e=>e.user_id)).size} people${cost?` · labor ${money(cost)}${sT?` (${Math.round(cost/sT*100)}% of sales)`:''}${allRates?'':' (some pay rates missing)'}`:''}.</p><ul>${[...new Set(E.map(e=>e.user_id))].map(u=>{const es=E.filter(e=>e.user_id===u);return `<li>${esc(pname(u))}: ${es.map(e=>fmtT(e.clock_in)+' to '+(e.clock_out?fmtT(e.clock_out):'still on')).join(', ')} (${h2(es.reduce((s,e)=>s+entHrs(e),0))} h)</li>`}).join('')}</ul>${missOut.length?`<p style="color:var(--acc)">Still clocked in: ${missOut.map(e=>esc(pname(e.user_id))).join(', ')}</p>`:''}${noPunch.length?`<p style="color:var(--acc)">Scheduled but never clocked in: ${noPunch.map(s=>esc(pname(s.user_id))).join(', ')}</p>`:''}`,
+     [`${h2(hrs)} hours${cost?`, ${money(cost)} labor${sT?` (${Math.round(cost/sT*100)}% of sales)`:''}`:''}`,...(missOut.length?[`Still clocked in: ${missOut.map(e=>pname(e.user_id)).join(', ')}`]:[]),...(noPunch.length?[`Scheduled, never clocked in: ${noPunch.map(s=>pname(s.user_id)).join(', ')}`]:[])])+
+   sec('Attendance',`${CO.length?`<ul>${CO.map(c=>`<li>${esc(pname(c.user_id))}: ${c.no_show?'no-show':c.late?`late call-out (${c.hours_notice}h notice)`:`called out (${c.hours_notice}h notice)`}${c.shift_day?` for ${dayL(c.shift_day)} ${tL(c.shift_start)}`:''} · ${c.status==='covered'?'covered by '+esc(pname(c.covered_by)):'not covered'}</li>`).join('')}</ul>`:'<p>No call-outs or no-shows.</p>'}${openTomorrow.length?`<p style="color:var(--acc)">Tomorrow has ${openTomorrow.length} open shift${openTomorrow.length>1?'s':''}: ${openTomorrow.map(s=>tL(s.start_t)+' to '+tL(s.end_t)).join(', ')}</p>`:''}`,
+     [...(CO.length?CO.map(c=>`${pname(c.user_id)}: ${c.no_show?'no-show':c.late?'late call-out':'called out'}, ${c.status==='covered'?'covered by '+pname(c.covered_by):'not covered'}`):['No call-outs or no-shows']),...(openTomorrow.length?[`Tomorrow: ${openTomorrow.length} open shift(s)`]:[])])+
+   sec('Checklists',`<ul>${(T.data||[]).map(t=>{const r=run(t);const n=r?r.items.filter(i=>i.done).length:0;return `<li>${esc(t.name)}: ${r?.completed_at?'<b style="color:var(--ok)">done</b> by '+esc(pname(r.completed_by)):`${n} of ${t.items.length}`}</li>`}).join('')}</ul>`,
+     (T.data||[]).map(t=>{const r=run(t);const n=r?r.items.filter(i=>i.done).length:0;return `${t.name}: ${r?.completed_at?'done':n+' of '+t.items.length}`}))+
+   sec('Problems reported',`${(N.data||[]).length?`<ul>${N.data.map(n=>`<li>${esc(n.body)} <span class="mut">(${esc(pname(n.created_by))}, ${fmtT(n.created_at)})</span></li>`).join('')}</ul>`:'<p>None.</p>'}<form id="rnf" style="display:flex;gap:8px;max-width:560px"><input id="rn" placeholder="Add a note to this report" aria-label="Add a note"><button class="sm">Add</button></form>`,
+     (N.data||[]).length?N.data.map(n=>`- ${n.body} (${pname(n.created_by)})`):['None'])+
+   sec('Money and follow-ups',`<ul>${(B.data||[]).map(b=>`<li>${esc(b.vendor)} ${money(b.amount)}, ${b.due<day?'<b style="color:var(--acc)">overdue</b>':'due '+dayL(b.due)}</li>`).join('')}${(tk.data||[]).length?`<li>${tk.data.length} overdue task${tk.data.length>1?'s':''}</li>`:''}</ul>${!(B.data||[]).length&&!(tk.data||[]).length?'<p>Nothing due.</p>':''}`,
+     [...(B.data||[]).map(b=>`${b.vendor} ${money(b.amount)} ${b.due<day?'OVERDUE':'due '+b.due}`),...((tk.data||[]).length?[`${tk.data.length} overdue tasks`]:[])]);
+  $('#rp').innerHTML=`<article class="doc" style="max-width:820px"><span class="pill n">${dayL(day)}</span>${html}</article>`;
+  $('#rnf').onsubmit=async e=>{e.preventDefault();const v=$('#rn').value.trim();if(!v)return;const {error}=await sb.from('daily_notes').insert({body:v,day});if(error)return toast(error.message);report()};
+  $('#rcp').onclick=()=>copyText(`Bando nightly report, ${dayL(day)}\n\n`+lines.join('\n'));
 }
 
 // ---------- app install + notifications ----------
@@ -523,7 +964,7 @@ async function appCard(){
   if(st==='unsupported')notif=isIOS()&&!isStandalone()?'<p class="mut">Install the app first, then turn on notifications from inside it.</p>':'<p class="mut">This browser cannot show notifications.</p>';
   else if(st==='denied')notif='<p class="mut">Notifications are blocked for this site. Allow them in your browser or phone settings, then come back here.</p>';
   else if(st==='on')notif='<p>Notifications are on for this device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost sm" id="ptest">Send a test</button><button class="ghost sm" id="poff">Turn off</button></div>';
-  else notif='<p>Get notified about new announcements and tasks assigned to you.</p><button class="acc" id="pon">Turn on notifications</button>';
+  else notif='<p>Get notified about announcements, new tasks, open shifts, time-off answers and (for leadership) call-outs and the nightly report.</p><button class="acc" id="pon">Turn on notifications</button>';
   el.innerHTML=`<h2>App and notifications</h2>${install}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${notif}`;
   if($('#inst'))$('#inst').onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;appCard()};
   if($('#pon'))$('#pon').onclick=enablePush;
