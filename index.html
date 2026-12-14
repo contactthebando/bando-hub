@@ -719,6 +719,7 @@ async function runList(id){
   const day=storeDay();
   const [{data:t},{data:run}]=await Promise.all([sb.from('checklist_templates').select('*').eq('id',id).single(),sb.from('checklist_runs').select('*').eq('template_id',id).eq('day',day).maybeSingle()]);
   if(!t)return lists();
+  let saveQ=Promise.resolve();
   let items=t.items.map(x=>(run?.items||[]).find(i=>i.t===x)||{t:x,done:false});
   const draw=()=>{
     const n=items.filter(i=>i.done).length;
@@ -728,9 +729,9 @@ async function runList(id){
      ${n===items.length?'<div class="card" style="margin-top:14px;background:var(--okb);border:0"><b>All done.</b> Thank you.</div>':''}`);
     document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{
       const i=items[+b.dataset.k];i.done=!i.done;i.by=S.me.id;i.at=new Date().toISOString();draw();
-      const all=items.every(x=>x.done);
-      const {error}=await sb.from('checklist_runs').upsert({template_id:id,day,items,completed_at:all?new Date().toISOString():null,completed_by:all?S.me.id:null},{onConflict:'template_id,day'});
-      if(error)toast(error.message);
+      saveQ=saveQ.then(async()=>{const all=items.every(x=>x.done);
+        const {error}=await sb.from('checklist_runs').upsert({template_id:id,day,items,completed_at:all?new Date().toISOString():null,completed_by:all?S.me.id:null},{onConflict:'template_id,day'});
+        if(error)toast(error.message)});
     });
   };
   draw();
@@ -907,7 +908,7 @@ async function report(){
   const html=
    sec('Sales',`<p><b style="font-size:22px">${money(sT)}</b>${pT?` <span class="mut">vs ${money(pT)} last ${dayL(prev).split(',')[0]} (${pct>=0?'+':''}${pct}%)</span>`:''}</p><ul>${CH.map(c=>{const x=(sa.data||[]).find(s=>s.channel===c[0]);return x?`<li>${c[1]}: ${money(x.gross)}${x.orders?`, ${x.orders} orders`:''}</li>`:''}).join('')||'<li class="mut">No sales entered for this day yet.</li>'}</ul>`,
      [`Total ${money(sT)}${pT?` (last week ${money(pT)}, ${pct>=0?'+':''}${pct}%)`:''}`,...CH.map(c=>{const x=(sa.data||[]).find(s=>s.channel===c[0]);return x?`${c[1]}: ${money(x.gross)}`:null}).filter(Boolean)])+
-   sec('Labor',`<p>${h2(hrs)} hours worked by ${new Set(E.map(e=>e.user_id)).size} people${cost?` · labor ${money(cost)}${sT?` (${Math.round(cost/sT*100)}% of sales)`:''}${allRates?'':' (some pay rates missing)'}`:''}.</p><ul>${[...new Set(E.map(e=>e.user_id))].map(u=>{const es=E.filter(e=>e.user_id===u);return `<li>${esc(pname(u))}: ${es.map(e=>fmtT(e.clock_in)+' to '+(e.clock_out?fmtT(e.clock_out):'still on')).join(', ')} (${h2(es.reduce((s,e)=>s+entHrs(e),0))} h)</li>`}).join('')}</ul>${missOut.length?`<p style="color:var(--acc)">Still clocked in: ${missOut.map(e=>esc(pname(e.user_id))).join(', ')}</p>`:''}${noPunch.length?`<p style="color:var(--acc)">Scheduled but never clocked in: ${noPunch.map(s=>esc(pname(s.user_id))).join(', ')}</p>`:''}`,
+   sec('Labor',`<p>${h2(hrs)} hours worked by ${(n=>n+(n===1?' person':' people'))(new Set(E.map(e=>e.user_id)).size)}${cost?` · labor ${money(cost)}${sT?` (${Math.round(cost/sT*100)}% of sales)`:''}${allRates?'':' (some pay rates missing)'}`:''}.</p><ul>${[...new Set(E.map(e=>e.user_id))].map(u=>{const es=E.filter(e=>e.user_id===u);return `<li>${esc(pname(u))}: ${es.map(e=>fmtT(e.clock_in)+' to '+(e.clock_out?fmtT(e.clock_out):'still on')).join(', ')} (${h2(es.reduce((s,e)=>s+entHrs(e),0))} h)</li>`}).join('')}</ul>${missOut.length?`<p style="color:var(--acc)">Still clocked in: ${missOut.map(e=>esc(pname(e.user_id))).join(', ')}</p>`:''}${noPunch.length?`<p style="color:var(--acc)">Scheduled but never clocked in: ${noPunch.map(s=>esc(pname(s.user_id))).join(', ')}</p>`:''}`,
      [`${h2(hrs)} hours${cost?`, ${money(cost)} labor${sT?` (${Math.round(cost/sT*100)}% of sales)`:''}`:''}`,...(missOut.length?[`Still clocked in: ${missOut.map(e=>pname(e.user_id)).join(', ')}`]:[]),...(noPunch.length?[`Scheduled, never clocked in: ${noPunch.map(s=>pname(s.user_id)).join(', ')}`]:[])])+
    sec('Attendance',`${CO.length?`<ul>${CO.map(c=>`<li>${esc(pname(c.user_id))}: ${c.no_show?'no-show':c.late?`late call-out (${c.hours_notice}h notice)`:`called out (${c.hours_notice}h notice)`}${c.shift_day?` for ${dayL(c.shift_day)} ${tL(c.shift_start)}`:''} · ${c.status==='covered'?'covered by '+esc(pname(c.covered_by)):'not covered'}</li>`).join('')}</ul>`:'<p>No call-outs or no-shows.</p>'}${openTomorrow.length?`<p style="color:var(--acc)">Tomorrow has ${openTomorrow.length} open shift${openTomorrow.length>1?'s':''}: ${openTomorrow.map(s=>tL(s.start_t)+' to '+tL(s.end_t)).join(', ')}</p>`:''}`,
      [...(CO.length?CO.map(c=>`${pname(c.user_id)}: ${c.no_show?'no-show':c.late?'late call-out':'called out'}, ${c.status==='covered'?'covered by '+pname(c.covered_by):'not covered'}`):['No call-outs or no-shows']),...(openTomorrow.length?[`Tomorrow: ${openTomorrow.length} open shift(s)`]:[])])+
