@@ -6,11 +6,24 @@
   "start_url": "/bando-hub/#today",
   "scope": "/bando-hub/",
   "display": "standalone",
-  "background_color": "#141414",
-  "theme_color": "#141414",
+  "background_color": "#0f0e0e",
+  "theme_color": "#0f0e0e",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "https://static.wixstatic.com/media/12e68b_685761d83b0c4b58843fc8e24e00bb8c~mv2.webp/v1/crop/x_26,y_33,w_458,h_458/fill/w_192,h_192,al_c,q_90,enc_png/bando-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/12e68b_685761d83b0c4b58843fc8e24e00bb8c~mv2.webp/v1/crop/x_26,y_33,w_458,h_458/fill/w_512,h_512,al_c,q_90,enc_png/bando-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
