@@ -966,16 +966,16 @@ async function chat(){
     const {data,error}=await sb.from('messages').select('*').eq('channel',ch).order('created_at',{ascending:false}).limit(150);
     const box=$('#msgs');if(!box||!isCur('chat')||chatCh!==ch)return chatStop();
     if(error){box.innerHTML=`<div class="mut">Chat isn't set up in the database yet. (${esc(error.message)})</div>`;return}
-    const M=(data||[]).reverse();const newest=M.length?M[M.length-1].created_at:null;
-    if(newest===chatLast&&!scroll)return;chatLast=newest;
+    const M=(data||[]).reverse();const newest=M.length?M[M.length-1].created_at:null;const sig=M.length+'|'+newest+'|'+(M.length?M[0].id:'');
+    if(sig===chatLast&&!scroll)return;chatLast=sig;
     const near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
     box.innerHTML=M.length?M.map(m=>{const me=m.user_id===S.me.id;return `<div class="msg${me?' me':''}"><div class="who"><b>${me?'You':esc(pname(m.user_id))}</b><span>${fmtDT(m.created_at)}${me||r>=3?` · <button class="del" data-md="${m.id}">Delete</button>`:''}</span></div><div class="tx">${esc(m.body)}</div></div>`}).join(''):'<div class="mut">No messages yet. Say hi to the team.</div>';
     if(scroll||near)box.scrollTop=box.scrollHeight;
     if(newest)localStorage.setItem(chatSeenKey(ch),newest);
-    box.querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{if(b.dataset.armed){const {error}=await sb.from('messages').delete().eq('id',b.dataset.md);if(error)return toast(error.message);chatLast=null;draw(false)}else{b.dataset.armed=1;b.textContent='Tap again to delete'}});
+    box.querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{if(b.dataset.armed){const {error}=await sb.from('messages').delete().eq('id',b.dataset.md);if(error)return toast(error.message);chatLast=undefined;draw(false)}else{b.dataset.armed=1;b.textContent='Tap again to delete'}});
   };
-  chatLast=null;await draw(true);
-  const send=async()=>{const v=$('#mb').value.trim();if(!v)return;$('#msend').disabled=true;const {error}=await sb.from('messages').insert({channel:ch,body:v});$('#msend').disabled=false;if(error)return toast(error.message);$('#mb').value='';$('#mb').style.height='';chatLast=null;draw(true)};
+  chatLast=undefined;await draw(true);
+  const send=async()=>{const v=$('#mb').value.trim();if(!v)return;$('#msend').disabled=true;const {error}=await sb.from('messages').insert({channel:ch,body:v});$('#msend').disabled=false;if(error)return toast(error.message);$('#mb').value='';$('#mb').style.height='';chatLast=undefined;draw(true)};
   $('#mf').onsubmit=e=>{e.preventDefault();send()};
   $('#mb').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}};
   $('#mb').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'};
