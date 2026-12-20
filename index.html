@@ -145,9 +145,9 @@ const EXAM_L={crew:'Crew',team_leader:'Team leader',leadership:'Leadership'};
 const uname=u=>u.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
 const mail=u=>uname(u)+'@'+DOMAIN;
 
-const ICON={today:'<path d="M3 11l9-7 9 7M5 9.5V20h14V9.5"/>',schedule:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lists:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',order:'<path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/>',report:'<path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/>',sales:'<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',bills:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',docs:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',training:'<path d="M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5"/>',team:'<path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 1 3 3 3 5"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const ICON={permits:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',today:'<path d="M3 11l9-7 9 7M5 9.5V20h14V9.5"/>',schedule:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lists:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',order:'<path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/>',report:'<path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/>',sales:'<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',bills:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',docs:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',training:'<path d="M3 9l9-5 9 5-9 5zM7 11v5c3 2 7 2 10 0v-5"/>',team:'<path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 1 3 3 3 5"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
-const NAV=[['today','Today',1,1],['clock','Time clock',1,1],['schedule','Schedule',1,1],['tasks','Tasks',1,1],['lists','Checklists',1],['docs','Docs',1],['training','Training',1],['order','Ordering',1],['report','Nightly report',2],['sales','Sales',2],['bills','Vendor bills',2],['team','Team',2]];
+const NAV=[['today','Today',1,1],['clock','Time clock',1,1],['schedule','Schedule',1,1],['tasks','Tasks',1,1],['lists','Checklists',1],['docs','Docs',1],['training','Training',1],['order','Ordering',1],['report','Nightly report',2],['sales','Sales',2],['bills','Vendor bills',2],['permits','Permits',2],['team','Team',2]];
 
 // ---------- markdown (safe, small) ----------
 function md(src){
@@ -232,7 +232,7 @@ function shell(cur,html){
   </div>`;
 }
 
-const routes={today,tasks,docs,training,team,me:mePage,doc:docView,clock,schedule,lists,sales,order,bills,report,more};
+const routes={today,tasks,docs,training,team,me:mePage,doc:docView,clock,schedule,lists,sales,order,bills,report,more,permits};
 function route(){
   if(!S.me) return;
   const [r,arg]=(location.hash.slice(1)||'today').split('-');
@@ -547,6 +547,7 @@ async function todayStore(){
     sb.from('checklist_templates').select('id,items').eq('active',true),
     sb.from('checklist_runs').select('template_id,items,completed_at').eq('day',day),
     sb.from('time_entries').select('id,clock_in').eq('user_id',S.me.id).is('clock_out',null)]);
+  const PM=rank(S.me.role)>=2?((await sb.from('permits').select('name,renews_on').not('renews_on','is',null).lte('renews_on',addD(day,PERMIT_WARN)).order('renews_on')).data||[]):[];
   if(!$('#store'))return;
   const next=sh?.[0];const mine=on?.[0];
   const done=(R||[]).filter(x=>x.completed_at).length;
@@ -554,7 +555,8 @@ async function todayStore(){
     ['#clock','Time clock',mine?'On the clock':'Off the clock',mine?'Since '+fmtT(mine.clock_in):'Tap to clock in'],
     ['#schedule','Your next shift',next?dayL(next.day):'None scheduled',next?tL(next.start_t)+' to '+tL(next.end_t):'Check the schedule'],
     ['#schedule','Open shifts',String((op||[]).length),(op||[]).length?'Tap to pick one up':'All shifts covered'],
-    ['#lists','Checklists today',`${done} of ${(T||[]).length}`,'done']
+    ['#lists','Checklists today',`${done} of ${(T||[]).length}`,'done'],
+    ...(PM.length?[['#permits','Permits due soon',String(PM.length),PM[0].name+(PM[0].renews_on<day?' expired ':' renews ')+dayL(PM[0].renews_on)]]:[])
   ].map(c=>`<a class="card" href="${c[0]}" style="text-decoration:none;color:inherit"><div class="mut" style="font-size:14px">${c[1]}</div><div class="stat" style="font-size:26px;margin:6px 0">${esc(c[2])}</div><div class="mut" style="font-size:13px">${esc(c[3])}</div></a>`).join('');
 }
 
@@ -899,6 +901,42 @@ function billForm(b){
   b?async()=>{await sb.from('bills').delete().eq('id',b.id);bills()}:null);
 }
 
+// ---------- Permits and renewals ----------
+const PERMIT_WARN=60; // days ahead to start warning
+const permitState=(x,day)=>{if(!x.renews_on)return{k:'none',t:'No date set'};const n=Math.round((new Date(x.renews_on+'T12:00Z')-new Date(day+'T12:00Z'))/864e5);if(n<0)return{k:'over',n,t:`Expired ${-n} day${n===-1?'':'s'} ago`};if(n<=PERMIT_WARN)return{k:'soon',n,t:n===0?'Due today':`Due in ${n} day${n===1?'':'s'}`};return{k:'ok',n,t:'Good until '+dayL(x.renews_on)}};
+const addMonths=(s,m)=>{const d=new Date(s+'T12:00Z');d.setUTCMonth(d.getUTCMonth()+m);return d.toISOString().slice(0,10)};
+async function permits(){
+  if(rank(S.me.role)<2)return today();
+  const day=storeDay();
+  shell('permits',`<div class="bar"><div><h1>Permits and renewals</h1><div class="mut">Licenses, permits and yearly renewals. Anything due in the next ${PERMIT_WARN} days shows on Today and in the nightly report.</div></div><button class="acc" id="npm">Add permit</button></div>
+   <div class="grid" id="pst" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div><div class="list" id="pl" style="margin-top:14px">Loading…</div>`);
+  $('#npm').onclick=()=>permitForm();
+  const {data,error}=await sb.from('permits').select('*').order('renews_on',{nullsFirst:false});
+  if(!$('#pl')||!isCur('permits'))return;
+  if(error){$('#pl').innerHTML=`<div class="card mut">Permits aren't set up in the database yet. (${esc(error.message)})</div>`;return}
+  const P=data||[];S.permits=P;const st=P.map(x=>permitState(x,day));
+  $('#pst').innerHTML=[['Expired',st.filter(x=>x.k==='over').length,1],[`Due in ${PERMIT_WARN} days`,st.filter(x=>x.k==='soon').length,0],['Tracked',P.length,0]].map(c=>`<div class="card"><div class="mut" style="font-size:14px">${c[0]}</div><div class="stat" style="font-size:24px;margin-top:6px;${c[2]&&c[1]?'color:var(--acc)':''}">${c[1]}</div></div>`).join('');
+  $('#pl').innerHTML=P.length?P.map((x,i)=>{const s=st[i];return `<div class="row"><div class="grow"><b>${esc(x.name)}</b>${x.agency?' · '+esc(x.agency):''}
+    <div class="mut" style="font-size:13px"><span class="pill ${s.k==='ok'?'g':s.k==='none'?'n':''}">${s.t}</span>${x.permit_no?' · #'+esc(x.permit_no):''}${+x.cost?' · '+money(x.cost):''}${x.every_months?` · every ${x.every_months===12?'year':x.every_months+' months'}`:' · one-time'}${x.last_renewed?' · last renewed '+dayL(x.last_renewed):''}</div>
+    ${x.contact||x.notes?`<div class="mut" style="font-size:13px">${x.contact?'Call: '+esc(x.contact):''}${x.contact&&x.notes?' · ':''}${esc(x.notes)}</div>`:''}
+    ${/^https?:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener" style="font-size:13px">Open link</a>`:''}</div>
+    ${x.every_months&&x.renews_on?`<button class="sm" data-pr="${x.id}">Mark renewed</button>`:''}<button class="ghost sm" data-pe="${x.id}">Edit</button></div>`}).join(''):'<div class="card mut">Nothing tracked yet. Add your first permit.</div>';
+  document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>permitForm(P.find(x=>x.id==b.dataset.pe)));
+  document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const x=P.find(y=>y.id==b.dataset.pr);const next=addMonths(x.renews_on,x.every_months);
+    dlg(`<h2>Mark renewed</h2><p>${esc(x.name)}</p>${two(`<label for="prd">Renewed on</label><input id="prd" type="date" required value="${day}">`,`<label for="prn">Next due</label><input id="prn" type="date" required value="${next}">`)}`,
+    async()=>{const {error}=await sb.from('permits').update({last_renewed:$('#prd').value,renews_on:$('#prn').value}).eq('id',x.id);if(error)return toast(error.message);toast('Renewed. Next due '+dayL($('#prn').value));permits()})});
+}
+function permitForm(x){
+  dlg(`<h2>${x?'Edit permit':'Add permit'}</h2><label for="pmn">Name</label><input id="pmn" required value="${esc(x?.name)}" placeholder="Business license, grease permit, health permit…">
+   ${two(`<label for="pma">Issued by</label><input id="pma" value="${esc(x?.agency)}" placeholder="City of Atlanta">`,`<label for="pmo">Permit or account number</label><input id="pmo" value="${esc(x?.permit_no)}">`)}
+   ${two(`<label for="pmd">Expires or renews on</label><input id="pmd" type="date" value="${esc(x?.renews_on)}">`,`<label for="pme">How often</label><select id="pme">${[[12,'Every year'],[24,'Every 2 years'],[6,'Every 6 months'],[3,'Every 3 months'],[1,'Every month'],[0,'One-time']].map(o=>`<option value="${o[0]}" ${(x?.every_months??12)==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`)}
+   ${two(`<label for="pmc">Usual cost ($)</label><input id="pmc" type="number" step="0.01" min="0" value="${x?.cost??''}">`,`<label for="pmp">Who to call</label><input id="pmp" value="${esc(x?.contact)}">`)}
+   <label for="pml">Link (where to pay, or the document)</label><input id="pml" type="url" value="${esc(x?.link)}"><label for="pmx">Notes</label><input id="pmx" value="${esc(x?.notes)}">`,
+  async()=>{const row={name:$('#pmn').value.trim(),agency:$('#pma').value.trim(),permit_no:$('#pmo').value.trim(),renews_on:$('#pmd').value||null,every_months:+$('#pme').value,cost:+$('#pmc').value||0,contact:$('#pmp').value.trim(),link:$('#pml').value.trim(),notes:$('#pmx').value.trim()};
+    const {error}=x?await sb.from('permits').update(row).eq('id',x.id):await sb.from('permits').insert(row);if(error)return toast(error.message);permits()},
+  x?async()=>{await sb.from('permits').delete().eq('id',x.id);permits()}:null);
+}
+
 // ---------- Nightly report ----------
 let repDay=null;
 async function report(){
@@ -906,7 +944,7 @@ async function report(){
   const day=repDay||storeDay();const prev=addD(day,-7);const s0=etToISO(day+'T00:00'),s1=etToISO(addD(day,1)+'T00:00');
   shell('report',`<div class="bar"><div><h1>Nightly report</h1><div class="mut">Everything Terry needs to know about the day, in one place. Sent as a notification at 9:30 PM.</div></div><div style="display:flex;gap:8px;align-items:center"><input type="date" id="rd" value="${day}" style="width:auto" aria-label="Report day"><button class="acc" id="rcp">Copy as text</button></div></div><div id="rp">Loading…</div>`);
   $('#rd').onchange=e=>{repDay=e.target.value;report()};
-  const [sa,sp,te,shT,shN,co1,co2,T,R,N,B,tk,rates]=await Promise.all([
+  const [sa,sp,te,shT,shN,co1,co2,T,R,N,B,tk,rates,pm]=await Promise.all([
     sb.from('sales_daily').select('*').eq('day',day),sb.from('sales_daily').select('*').eq('day',prev),
     sb.from('time_entries').select('*').gte('clock_in',s0).lt('clock_in',s1),
     sb.from('shifts').select('*').eq('day',day),sb.from('shifts').select('*').eq('day',addD(day,1)),
@@ -915,7 +953,8 @@ async function report(){
     sb.from('daily_notes').select('*').eq('day',day).order('created_at'),
     sb.from('bills').select('*').eq('status','unpaid').lte('due',addD(day,7)).order('due'),
     sb.from('tasks').select('*').neq('status','done').lt('due',day),
-    sb.from('pay_rates').select('*')]);
+    sb.from('pay_rates').select('*'),
+    sb.from('permits').select('name,renews_on').not('renews_on','is',null).lte('renews_on',addD(day,PERMIT_WARN)).order('renews_on')]);
   if(!$('#rp')||!isCur('report'))return;
   const tot=L=>(L||[]).reduce((s,x)=>s+ +x.gross,0);
   const sT=tot(sa.data),pT=tot(sp.data);
@@ -940,8 +979,8 @@ async function report(){
      (T.data||[]).map(t=>{const r=run(t);const n=r?r.items.filter(i=>i.done).length:0;return `${t.name}: ${r?.completed_at?'done':n+' of '+t.items.length}`}))+
    sec('Problems reported',`${(N.data||[]).length?`<ul>${N.data.map(n=>`<li>${esc(n.body)} <span class="mut">(${esc(pname(n.created_by))}, ${fmtT(n.created_at)})</span></li>`).join('')}</ul>`:'<p>None.</p>'}<form id="rnf" style="display:flex;gap:8px;max-width:560px"><input id="rn" placeholder="Add a note to this report" aria-label="Add a note"><button class="sm">Add</button></form>`,
      (N.data||[]).length?N.data.map(n=>`- ${n.body} (${pname(n.created_by)})`):['None'])+
-   sec('Money and follow-ups',`<ul>${(B.data||[]).map(b=>`<li>${esc(b.vendor)} ${money(b.amount)}, ${b.due<day?'<b style="color:var(--acc)">overdue</b>':'due '+dayL(b.due)}</li>`).join('')}${(tk.data||[]).length?`<li>${tk.data.length} overdue task${tk.data.length>1?'s':''}</li>`:''}</ul>${!(B.data||[]).length&&!(tk.data||[]).length?'<p>Nothing due.</p>':''}`,
-     [...(B.data||[]).map(b=>`${b.vendor} ${money(b.amount)} ${b.due<day?'OVERDUE':'due '+b.due}`),...((tk.data||[]).length?[`${tk.data.length} overdue tasks`]:[])]);
+   sec('Money and follow-ups',`<ul>${(B.data||[]).map(b=>`<li>${esc(b.vendor)} ${money(b.amount)}, ${b.due<day?'<b style="color:var(--acc)">overdue</b>':'due '+dayL(b.due)}</li>`).join('')}${(tk.data||[]).length?`<li>${tk.data.length} overdue task${tk.data.length>1?'s':''}</li>`:''}${(pm.data||[]).map(x=>`<li>${esc(x.name)}: ${x.renews_on<day?'<b style="color:var(--acc)">expired '+dayL(x.renews_on)+'</b>':'renews '+dayL(x.renews_on)}</li>`).join('')}</ul>${!(B.data||[]).length&&!(tk.data||[]).length&&!(pm.data||[]).length?'<p>Nothing due.</p>':''}`,
+     [...(B.data||[]).map(b=>`${b.vendor} ${money(b.amount)} ${b.due<day?'OVERDUE':'due '+b.due}`),...((tk.data||[]).length?[`${tk.data.length} overdue tasks`]:[]),...(pm.data||[]).map(x=>`${x.name} ${x.renews_on<day?'EXPIRED '+x.renews_on:'renews '+x.renews_on}`)]);
   $('#rp').innerHTML=`<article class="doc" style="max-width:820px"><span class="pill n">${dayL(day)}</span>${html}</article>`;
   $('#rnf').onsubmit=async e=>{e.preventDefault();const v=$('#rn').value.trim();if(!v)return;const {error}=await sb.from('daily_notes').insert({body:v,day});if(error)return toast(error.message);report()};
   $('#rcp').onclick=()=>copyText(`Bando nightly report, ${dayL(day)}\n\n`+lines.join('\n'));
