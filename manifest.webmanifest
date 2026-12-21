@@ -1,7 +1,7 @@
 {
-  "name": "Bando Hub",
-  "short_name": "Bando Hub",
-  "description": "The Bando ATL team hub",
+  "name": "The Bando",
+  "short_name": "The Bando",
+  "description": "The Bando ATL team app",
   "id": "/bando-hub/",
   "start_url": "/bando-hub/#today",
   "scope": "/bando-hub/",
