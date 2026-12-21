@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f0e0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Bando Hub</title>
+<title>The Bando</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="https://static.wixstatic.com/media/12e68b_685761d83b0c4b58843fc8e24e00bb8c~mv2.webp/v1/crop/x_26,y_33,w_458,h_458/fill/w_64,h_64,al_c,q_90,enc_png/bando-icon.png">
 <link rel="apple-touch-icon" href="https://static.wixstatic.com/media/12e68b_685761d83b0c4b58843fc8e24e00bb8c~mv2.webp/v1/crop/x_26,y_33,w_458,h_458/fill/w_180,h_180,al_c,q_90,enc_png/bando-icon.png">
-<meta name="apple-mobile-web-app-title" content="Bando Hub">
+<meta name="apple-mobile-web-app-title" content="The Bando">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://jtbvdfnmedecrqjrdwpf.supabase.co">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#0e0d0d);--pan:light-dark(#ffffff,#1a1817);--ink:light-dark(#161313,#f6f2ee);--mut:light-dark(#6c6560,#aaa29c);--line:light-dark(#e7e2dd,#302c2a);--acc:#e40303;--acct:light-dark(#c40000,#ff6a5c);--side:#0f0e0e;--acc2:light-dark(#fde6e4,#3a1513);--ok:light-dark(#217a50,#70d6a0);--okb:light-dark(#e4f5ea,#173326);--elev:0 12px 34px #24180f12;--lift:0 18px 44px #100a0826}
 *{box-sizing:border-box;min-width:0}
@@ -126,13 +126,48 @@ nav.bot{display:none}
  .row{gap:9px;padding:11px 12px}
  .login .card{padding:25px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}</style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* ---- Bando brand restyle (Dec 21) ---- */
+:root{--acc:#c8102e;--acct:light-dark(#b00d27,#ff6b6b);--gold:#d4a017;--goldt:light-dark(#9a7300,#e8bd3a);--acc2:light-dark(#fbe7ea,#3a1218);--bg:light-dark(#f5f3ef,#0b0b0b);--pan:light-dark(#ffffff,#161515);--line:light-dark(#e6e1da,#2b2928);--side:#0b0b0b}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);font-feature-settings:"cv11","ss01"}
+h1,h2,.stat,.brand,th,nav.side .grp,.pill{font-family:Oswald,Impact,sans-serif}
+h1{text-transform:uppercase;letter-spacing:.01em;font-weight:700;line-height:1.02}
+h1::after{content:"";display:block;width:64px;height:4px;margin-top:10px;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--gold))}
+.doc h1::after{width:48px}
+h2{text-transform:uppercase;letter-spacing:.02em;font-weight:600;font-size:20px}
+.stat{font-weight:600;letter-spacing:0}
+th{letter-spacing:.08em;font-weight:500}
+.pill{font-weight:500;letter-spacing:.05em;text-transform:uppercase;font-size:11px}
+.brand{text-transform:uppercase;letter-spacing:.02em;font-weight:700}
+.brand .bn{display:flex;flex-direction:column;line-height:1}
+.brand .bn small{font-size:11px;letter-spacing:.22em;color:var(--gold);font-weight:600;margin-bottom:4px}
+.mobtop .brand .bn small{font-size:9px}
+.brand .bn,nav.side .brand .bn,.mobtop .brand .bn{color:inherit}
+nav.side .brand .bn small,.brand .bn small{border:0;padding:0;border-radius:0}
+.login .brand .bn{font-size:0;line-height:0}.login .brand .bn small{font-size:12px;line-height:1;margin:2px 0 0}
+.mobtop .brand{color:var(--ink)}
+.login .brand .bn{align-items:center}
+nav.side{background:var(--side);border-right:0;box-shadow:inset -3px 0 0 #1c1a18}
+nav.side::before{content:"";display:block;height:3px;margin:-24px -16px 21px;background:linear-gradient(90deg,var(--acc),var(--gold))}
+nav.side a.on{background:#1f1d1b;color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+nav.side a:hover{background:#ffffff0d}
+nav.side .grp{color:var(--gold);letter-spacing:.16em;font-weight:500}
+.card{border-radius:14px;box-shadow:0 1px 2px #0000000a,0 8px 24px #1a120c0d}
+.row{border-radius:12px}
+button{border-radius:10px;font-weight:600}
+button.acc{background:var(--acc);box-shadow:0 4px 12px #c8102e33}
+.tabs button.on,.msg.me{background:#111;color:#fff;border-color:#111}
+.login{background:radial-gradient(ellipse at 50% -10%,#c8102e40,transparent 45%),var(--side)}
+.login .card{border-top:4px solid var(--gold)}
+@media(max-width:860px){nav.bot{border-top:2px solid var(--gold)} nav.bot a.on{background:#1f1d1b;color:var(--gold)}}
+</style>
 </head>
 <body>
-<div id="root"><div class="login"><div style="color:#f2efea">Loading Bando Hub…</div></div></div>
+<div id="root"><div class="login"><div style="color:#f2efea">Loading…</div></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+const APP_NAME='The Bando';
 const LOGO='https://static.wixstatic.com/media/12e68b_685761d83b0c4b58843fc8e24e00bb8c~mv2.webp/v1/crop/x_46,y_59,w_418,h_366/fill/w_240,h_210,al_c,q_90,enc_auto/bando-logo.webp';
 {
 const URL_='https://jtbvdfnmedecrqjrdwpf.supabase.co';
@@ -194,7 +229,7 @@ async function loginScreen(){
   const {data:hasAdmin}=await sb.rpc('has_admin');
   const setup=hasAdmin===false;
   $('#root').innerHTML=`<div class="login"><div class="card">
-   <div class="brand"><img class="logo" src="${LOGO}" alt="The Bando">Bando <span>Hub</span></div>
+   <div class="brand"><img class="logo" src="${LOGO}" alt="The Bando"><span class="bn"><small>Team</small>${APP_NAME}</span></div>
    <p class="mut" style="margin-top:0">${setup?'First-time setup: create the admin account.':'Sign in with your username and password.'}</p>
    <form id="lf">
     ${setup?'<label for="fn">Full name</label><input id="fn" required autocomplete="name">':''}
@@ -217,7 +252,7 @@ async function loginScreen(){
   };
 }
 function pendingScreen(){
-  $('#root').innerHTML=`<div class="login"><div class="card"><div class="brand"><img class="logo" src="${LOGO}" alt="The Bando">Bando <span>Hub</span></div>
+  $('#root').innerHTML=`<div class="login"><div class="card"><div class="brand"><img class="logo" src="${LOGO}" alt="The Bando"><span class="bn"><small>Team</small>${APP_NAME}</span></div>
    <h2>${S.me&&!S.me.active?'Your account is turned off':'Waiting for access'}</h2>
    <p class="mut">An admin needs to give your account a role before you can use the hub.</p>
    <button class="ghost" id="so">Sign out</button></div></div>`;
@@ -231,11 +266,11 @@ function shell(cur,html){
   const nav=NAV.filter(n=>r>=n[2]);
   $('#root').innerHTML=`<div class="app">
    <nav class="side" aria-label="Main">
-    <div class="brand"><img class="logo" src="${LOGO}" alt="The Bando">Bando <span>Hub</span></div>
+    <div class="brand"><img class="logo" src="${LOGO}" alt="The Bando"><span class="bn"><small>Team</small>${APP_NAME}</span></div>
     ${nav.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?'on':''}">${n[1]}</a>`).join('')}
     <div class="me"><a href="#me" class="${cur==='me'?'on':''}">${esc(S.me.full_name||S.me.username)}<small>${ROLE_L[S.me.role]}</small></a></div>
    </nav>
-   <main id="main"><div class="mobtop"><div class="brand" style="padding:0;font-weight:700;font-size:20px"><img class="logo" src="${LOGO}" alt="The Bando">Bando <span style="color:var(--acc)">Hub</span></div><a href="#me" class="pill n" style="text-decoration:none">${esc(S.me.full_name||S.me.username)}</a></div>${html}</main>
+   <main id="main"><div class="mobtop"><div class="brand" style="padding:0;font-weight:700;font-size:20px"><img class="logo" src="${LOGO}" alt="The Bando"><span class="bn"><small>Team</small>${APP_NAME}</span></div><a href="#me" class="pill n" style="text-decoration:none">${esc(S.me.full_name||S.me.username)}</a></div>${html}</main>
    <nav class="bot" aria-label="Main">${[...nav.filter(n=>n[3]),['more','More']].map(n=>`<a href="#${n[0]}" class="${(n[0]==='more'?!nav.some(x=>x[3]&&x[0]===cur):cur===n[0])?'on':''}">${ico(n[0])}${n[1]==='Time clock'?'Clock':n[1]}</a>`).join('')}</nav>
   </div>`;
 }
@@ -1072,9 +1107,9 @@ async function appCard(){
   const st=await pushState();
   let install='';
   if(isStandalone())install='<p>Installed on this device.</p>';
-  else if(deferredInstall)install='<p>Install Bando Hub as an app on this device.</p><button id="inst">Install app</button>';
+  else if(deferredInstall)install='<p>Install '+APP_NAME+' as an app on this device.</p><button id="inst">Install app</button>';
   else if(isIOS())install='<p>To install on iPhone or iPad: open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>. Notifications on iPhone only work from the installed app.</p>';
-  else install='<p>To install: in Chrome or Edge, use the install icon in the address bar or the menu, then <b>Install Bando Hub</b>. On a Mac in Safari, use File, then <b>Add to Dock</b>.</p>';
+  else install='<p>To install: in Chrome or Edge, use the install icon in the address bar or the menu, then <b>Install '+APP_NAME+'</b>. On a Mac in Safari, use File, then <b>Add to Dock</b>.</p>';
   let notif='';
   if(st==='unsupported')notif=isIOS()&&!isStandalone()?'<p class="mut">Install the app first, then turn on notifications from inside it.</p>':'<p class="mut">This browser cannot show notifications.</p>';
   else if(st==='denied')notif='<p class="mut">Notifications are blocked for this site. Allow them in your browser or phone settings, then come back here.</p>';
@@ -1092,7 +1127,7 @@ async function appBanner(){
   if(dismissed)return;
   const st=await pushState();
   if(st==='on'||st==='denied'||(st==='unsupported'&&!isIOS()))return;
-  el.innerHTML=`<div class="card" style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="grow" style="flex:1;min-width:200px"><b>Get the app and notifications.</b> <span class="mut">Install Bando Hub on your phone or computer and get alerts for announcements and new tasks.</span></div><a href="#me" class="pill" style="text-decoration:none;padding:8px 14px;font-size:14px">Set up</a><button class="ghost sm" id="banx" aria-label="Dismiss">Not now</button></div>`;
+  el.innerHTML=`<div class="card" style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="grow" style="flex:1;min-width:200px"><b>Get the app and notifications.</b> <span class="mut">Install ${APP_NAME} on your phone or computer and get alerts for announcements and new tasks.</span></div><a href="#me" class="pill" style="text-decoration:none;padding:8px 14px;font-size:14px">Set up</a><button class="ghost sm" id="banx" aria-label="Dismiss">Not now</button></div>`;
   $('#banx').onclick=()=>{try{localStorage.setItem('hub-ban-off','1')}catch{}el.innerHTML=''};
 }
 
